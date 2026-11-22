@@ -31,7 +31,9 @@ import { ResourceValueSubscribeHandler } from './socket-io-handlers/resource-val
 import { ResourceValueUnsubscribeHandler } from './socket-io-handlers/resource-value-unsubscribe.handler.js';
 import { addDtoPipes } from './dto/index.js';
 
-const pubClient = createClient({ url: 'redis://localhost:6379'});
+const redisHost = process.env.REDIS_HOST || 'localhost'
+
+const pubClient = createClient({ url: `redis://${redisHost}:6379`});
 const subClient = pubClient.duplicate();
 
 await Promise.all([

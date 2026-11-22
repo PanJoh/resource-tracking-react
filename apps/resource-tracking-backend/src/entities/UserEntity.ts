@@ -7,7 +7,7 @@ export class UserEntity {
     @PrimaryColumn({type: 'varchar', length: 255})
     id: string = crypto.randomUUID({disableEntropyCache: true});
 
-    @Column({name: 'username', type: 'varchar', length: 255})
+    @Column({name: 'username', type: 'varchar', length: 255, unique: true})
     username!: string;
 
     @Column({name: 'password', type: 'varchar', length: 255})
