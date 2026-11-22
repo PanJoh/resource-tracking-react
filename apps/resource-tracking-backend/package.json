@@ -1,0 +1,47 @@
+{
+  "name": "resource-tracking-backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "dist/main.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build:dev": "tsc",
+    "build:prod": "tsc --sourceMap false --declarationMap false",
+    "run": "nodemon -e ts --watch src --exec \"npm run build:prod && node .\"",
+    "run:dev": "npm run build:dev && nodemon -e ts --watch src --exec \"npm run build:dev && node --inspect .\"",
+    "run:brk": "npm run build:dev && nodemon -e ts --watch src --exec \"npm run build:dev && node --inspect-brk .\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@inversifyjs/http-core": "^5.4.5",
+    "@inversifyjs/http-express": "^5.4.5",
+    "@panjoh/inversify-socket-io": "^0.2.6",
+    "@panjoh/inversify-socket-io-class-transfomer": "^0.2.5",
+    "@panjoh/inversify-typeorm": "^0.1.0",
+    "@socket.io/redis-adapter": "^8.3.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "inversify": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "passport": "^0.7.0",
+    "passport-jwt": "^4.0.1",
+    "pg": "^8.21.0",
+    "redis": "^5.12.1",
+    "reflect-metadata": "^0.2.2",
+    "socket.io": "^4.8.3",
+    "typeorm": "^1.0.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.11.1",
+    "@types/passport": "^1.0.17",
+    "@types/passport-jwt": "^4.0.1",
+    "nodemon": "^3.1.14",
+    "tsdown": "^0.23.7"
+  }
+}

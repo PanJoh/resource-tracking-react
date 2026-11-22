@@ -1,0 +1,7 @@
+{
+    "compilerOptions": {
+        "paths": {
+            "@resource-tracking/dto": ["./packages/dto/src/index.ts"],
+        }
+    }
+}
