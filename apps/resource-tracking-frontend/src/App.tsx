@@ -1,25 +1,61 @@
+import '@fontsource/roboto/300.css';
+import '@fontsource/roboto/400.css';
+import '@fontsource/roboto/500.css';
+import '@fontsource/roboto/700.css';
+
 import './App.css'
-import { Provider } from 'react-redux';
-import { store } from './store'
-import Home from './Home';
 import { BrowserRouter, Route, Routes } from 'react-router';
-import { Login } from './Login';
-import Test from './Test';
-import Resource from './Resource';
+import { LoginPage } from './pages/LoginPage/LoginPage';
+import Resource from './pages/ResourcePage/Resource';
+import { Resources } from './pages/ResourcesPage/Resources';
+import { Redirect } from 'frontend-utils';
+import AppBarWrapper from './components/app/AppBarWrapper';
+import AppDrawer from './components/app/AppDrawer';
+import AppNavContainer from './components/app/AppNavContainer';
+import DrawerContent from './components/app/DrawerContent';
+import LoggedInGuard from './guards/LoggedInGuard';
+import { AppContent, AppMain, AppShell } from './components/app/app-containers';
+import { useViewModel } from '@panjoh/react-inversify-view-models';
+import { AppViewModelToken } from './view-model-definitions';
+ 
+const drawerWidth = 200;
+
+function useAppViewModel() {
+  return useViewModel(AppViewModelToken);
+}
 
 function App() {
+  const vm = useAppViewModel();
+
+  if (vm == null) {
+    return <></>
+  }
 
   return (
-    <Provider store={store}>
-      <BrowserRouter>
-        <Routes>
-          <Route path='/resources/:id' element={<Resource />} />
-          <Route path="/test" element={<Test />} />
-          <Route path="/" element={<Home />} />
-          <Route path="/login" element={<Login />} />
-        </Routes>
-      </BrowserRouter>
-    </Provider>
+    <BrowserRouter>
+      <AppShell>
+        <AppBarWrapper menuButtonClicked={vm.handleDrawerToggle} loggedIn={vm.loggedIn}/>
+        <AppContent>
+          <AppNavContainer width={drawerWidth} loggedIn={vm.loggedIn}> 
+            <AppDrawer
+              width={drawerWidth}
+              mobileOpen={vm.mobileOpen && vm.loggedIn}
+              onClose={vm.handleDrawerClose}
+              onTransitionEnd={vm.handleDrawerTransitionEnd}>
+                <DrawerContent onClick={vm.handleDrawerToggle} onLogout={() => vm.logout()}/>
+            </AppDrawer>
+          </AppNavContainer>
+          <AppMain>
+            <Routes>
+              <Route path="/resources" element={<LoggedInGuard element={<Resources />} />} />
+              <Route path='/resources/:id' element={<LoggedInGuard element={<Resource />} />} />
+              <Route path="/" element={<Redirect path="/resources" />} />
+              <Route path="/login" element={<LoginPage />} />
+            </Routes>
+          </AppMain>
+        </AppContent>
+      </AppShell>
+    </BrowserRouter>
   )
 }
 

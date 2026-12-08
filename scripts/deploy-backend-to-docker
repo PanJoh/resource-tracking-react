@@ -3,7 +3,7 @@
 PROJECT_ROOT=$(pwd)
 
 cd apps/resource-tracking-backend
-npx tsdown
+npm run build:prod
 
 rm $PROJECT_ROOT/out -r >> /dev/null
 mkdir $PROJECT_ROOT/out
@@ -13,7 +13,7 @@ cp .prod.env $PROJECT_ROOT/out/.env
 
 cd $PROJECT_ROOT/out
 cp ../docker/backend/Dockerfile .
-npm i --omit=dev package-lock-only
+npm i --omit=dev --package-lock-only
 
 docker stop resource-tracking-backend || true
 docker rm resource-tracking-backend || true

@@ -5,11 +5,12 @@
   "main": "dist/main.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "build:dev": "tsc",
-    "build:prod": "tsc --sourceMap false --declarationMap false",
-    "run": "nodemon -e ts --watch src --exec \"npm run build:prod && node .\"",
-    "run:dev": "npm run build:dev && nodemon -e ts --watch src --exec \"npm run build:dev && node --inspect .\"",
-    "run:brk": "npm run build:dev && nodemon -e ts --watch src --exec \"npm run build:dev && node --inspect-brk .\""
+    "build:dev": "tsdown",
+    "build:watch": "tsdown --watch",
+    "build:prod": "tsdown --tsconfig tsconfig.prod.json --minify",
+    "start": "nodemon --watch dist --exec \"node .\"",
+    "start:dev": "nodemon --watch dist --exec \"node --inspect .\"",
+    "start:brk": "nodemon --watch dist --exec \"node --inspect-brk .\""
   },
   "keywords": [],
   "author": "",

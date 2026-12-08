@@ -2,6 +2,9 @@
     "compilerOptions": {
         "paths": {
             "@resource-tracking/dto": ["./packages/dto/src/index.ts"],
+            "frontend-utils": ["./packages/frontend-utils/src/index.ts"],
+            "saga-socket-io": ["./packages/saga-socket-io/src/index.ts"],
+            "jotai-state": ["./packages/jotai-state/src/index.ts"]
         }
     }
 }

@@ -1,41 +1,40 @@
 import { createAction, type PayloadAction } from "@reduxjs/toolkit";
-import type { Axios } from "axios";
-import { call, put, select, take, takeEvery } from "redux-saga/effects";
-import { selectResource, selectResourceValue, setResource, setResrouceValue, type Resource, type ResourceInfo, type ResourceValueInfo } from "./resource-slice";
-import { io, type Socket } from "socket.io-client";
-import { eventChannel } from "redux-saga";
-import { selectAuthToken } from "./user-slice";
+import { Axios, AxiosError } from "axios";
+import { call, fork, put, select, take, takeEvery } from "redux-saga/effects";
+import { selectResource, setCreatingNewResource, setResource, setResrouceValue, unsetCreatingNewResource, type ResourceInfo} from "./resource-slice";
+import { io } from "socket.io-client";
+import { GetResourceResponseSchema, type CreateResourceRequest, type GetResourceResponse } from '@resource-tracking/dto';
+import { createSocketIoEventChannel } from 'saga-socket-io';
+import z from 'zod';
+import { LogoutAction } from "./user-saga";
+import { loadResourcesAction } from "./resources-saga";
+import type { Store as JotaiStore } from "jotai";
+import { userAtomFacade } from "jotai-state";
+
 
 
 export const LoadResourceAction = createAction<string>('resource/load');
 export const AddToResourceValueAction = createAction<number>('resource/value-add');
 export const SubscribeToResourceAction = createAction<string>('resource/sub-to-value');
 export const UnsubscribeFromResourceAction = createAction('resource/unsub-from-value');
+export const CreateNewResourceAction = createAction<CreateResourceRequest>('resource/create');
 
 type ResourceSagaContext = {
     httpClient: Axios;
-    socket: Socket | null;
+    jotaiStore: JotaiStore;
 }
 
-
-type ResourceDto = {
-    id: string;
-    name: string;
-    unit: string;
-    value: number;
-    timeStamp: string;
-}
-
-export function createResourceSaga(httpClient: Axios) {
+export function createResourceSaga(httpClient: Axios, jotaiStore: JotaiStore) {
     const context: ResourceSagaContext = {
         httpClient,
-        socket: null,
+        jotaiStore,
     };
 
     return function *() {
         yield takeEvery(LoadResourceAction, loadResourceSaga, context);
         yield takeEvery(AddToResourceValueAction, addToResourceValueSaga, context);
         yield takeEvery(SubscribeToResourceAction, subscribeToResourceValue, context);
+        yield takeEvery(CreateNewResourceAction, createNewResourceSaga, context);
     }
 }
 
@@ -46,96 +45,91 @@ async function addToResourceValueAsync(context: ResourceSagaContext, id: string,
 }
 
 async function loadResourceAsync(context: ResourceSagaContext, action: PayloadAction<string>) {
-    const response = await context.httpClient.get<ResourceDto>(`/resources/${action.payload}`);
-    const resourceDto = response.data;
-    const resource: Resource = {
-        ...resourceDto,
-        timeStamp: new Date(resourceDto.timeStamp)
-    }
+    const rawResponse = await context.httpClient.get<unknown>(`/resources/${action.payload}`);
+    const resource: z.ZodSafeParseResult<GetResourceResponse> = GetResourceResponseSchema.safeParse(rawResponse.data);
 
     return resource;
 }
 
 function *loadResourceSaga(context: ResourceSagaContext, action: PayloadAction<string>) {
-    const resource: Resource = yield call(loadResourceAsync, context, action);
-    const currentResourceInfo: ResourceInfo | null = yield select(selectResource);
-    const currentResourceValueInfo: ResourceValueInfo | null = yield select(selectResourceValue);
+    try {
+        const resource: z.ZodSafeParseResult<GetResourceResponse> = yield call(loadResourceAsync, context, action);
+    
+        if (!resource.success) {
+            console.error(resource.error);
+            return;
+        }
+        yield put(setResource(resource.data));
+    } catch (err) { 
+    
+        if (err instanceof AxiosError && err.status === 401) {
+            yield put(LogoutAction());
+            return;
+        }
 
-    if (currentResourceInfo == null || currentResourceInfo.id !== resource.id) {
-        yield put(setResource(resource));
-        return;
     }
 
-    if (currentResourceValueInfo == null) {
-        yield put(setResource(resource));
-        return;
-    }
-
-    if (currentResourceValueInfo.timeStamp > resource.timeStamp) {
-        yield put(setResource({
-            ...resource,
-            timeStamp: currentResourceValueInfo.timeStamp,
-            value: currentResourceValueInfo.value,
-        }));
-        return;
-    }
-
-    yield put(setResource(resource));
 }
 
 function *addToResourceValueSaga(context: ResourceSagaContext, action: PayloadAction<number>) {
     const currentResource: ResourceInfo = yield select(selectResource);
 
-    yield call(addToResourceValueAsync, context, currentResource.id, action.payload);
+    try {
+        yield call(addToResourceValueAsync, context, currentResource.id, action.payload);
+    } catch (err) {
+        if (err instanceof AxiosError && err.status === 401) {
+            yield put(LogoutAction());
+        }
+    }
 }
 
-function connectAsync(authToken: string): Promise<Socket> {
-    return new Promise(resolve => {
-        const socket = io('http://localhost:3000', {
-            extraHeaders: {
-                authorization: `Bearer ${authToken}`,
-            }
-        });
 
-        socket.on('connect', () => resolve(socket));
-    })
-}
 
 function *subscribeToResourceValue(context: ResourceSagaContext, action: PayloadAction<string>) {
-    if (context.socket != null) {
-        return;
-    }
-
-    const authToken: string | null | undefined = yield select(selectAuthToken);
+    const authToken: string | null | undefined = context.jotaiStore.get(userAtomFacade.authTokenAtom);
 
     if (!authToken) {
         return;
     }
 
-    context.socket = yield call(connectAsync, authToken);
-
-    const channel = eventChannel<{value: number, timeStamp: string}>(emit => {
-        context.socket?.on(`value-change:${action.payload}`, data => emit(data));
-        return () => {
-            context.socket?.disconnect();
-            context.socket = null;
-        }
+    const socket = io('http://localhost:3000', {
+        extraHeaders: {
+            authorization: `Bearer ${authToken}`,
+        },
     });
 
-    takeEvery(channel, resourceValueUpdateSaga, context);
-    context.socket?.emit('sub-to-resource', action.payload);
 
+    socket.emit('sub-to-resource', action.payload)
+
+    const dataChannel = createSocketIoEventChannel(socket, `value-change:${action.payload}`);
+
+    yield takeEvery(dataChannel, resourceValueUpdateSaga);
+    yield fork(loadResourceSaga, context, action);
     yield take(UnsubscribeFromResourceAction);
-    channel.close();
+    dataChannel.close();
+    socket.disconnect();
 }
 
-function *resourceValueUpdateSaga(_context: ResourceSagaContext, data: {value: number, timeStamp: string}) {
-    const currentResourceValueInfo: ResourceValueInfo = yield select(selectResourceValue);
-
-    const timeStamp = new Date(data.timeStamp);
-    if (timeStamp > currentResourceValueInfo.timeStamp) {
-        yield put(setResrouceValue({timeStamp, value: data.value}));
-    }
-
+function *resourceValueUpdateSaga(dataJson: string) {
+    const data = JSON.parse(dataJson);
+    yield put(setResrouceValue({value: data.value, timeStamp: new Date(data.timeStamp)}));
     return;
+}
+
+async function createNewResourceAsync(context: ResourceSagaContext, data: CreateResourceRequest) {
+    await context.httpClient.post('/resources', data);
+}
+
+function *createNewResourceSaga(context: ResourceSagaContext, action: PayloadAction<CreateResourceRequest>) {
+    try {
+        yield put(setCreatingNewResource());
+        yield call(createNewResourceAsync, context, action.payload);
+        yield put(loadResourcesAction());
+    } catch (err) {
+        if (err instanceof AxiosError && err.status === 401) {
+            yield put(LogoutAction());
+        }
+    } finally {
+        yield put(unsetCreatingNewResource());
+    }
 }

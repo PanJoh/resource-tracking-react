@@ -1,0 +1,19 @@
+{
+  "name": "saga-socket-io",
+  "version": "1.0.0",
+  "description": "",
+  "license": "ISC",
+  "author": "Giannis Pandis (johannespandis@gmail.com)",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "redux-saga": "^1.6.0",
+    "socket.io-client": "^4.8.4"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3"
+  }
+}

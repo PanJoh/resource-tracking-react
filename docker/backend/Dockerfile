@@ -6,7 +6,7 @@ COPY ./dist dist/
 COPY ./package.json .
 COPY ./package-lock.json .
 COPY .env .
-RUN npm i
+RUN npm i --omit=dev
 
 EXPOSE 3000
 ENTRYPOINT [ "node", "." ]

@@ -1,0 +1,99 @@
+import { atom, useAtom } from "jotai";
+
+export type UserState = {
+    authToken: string | null;
+    loggedIn: boolean;
+};
+
+const userStateAtom = atom<UserState | 'pending'>('pending');
+
+userStateAtom.onMount = (set) => {
+    const authToken = localStorage.getItem('auth-token');
+    if (authToken == null) {
+        set({authToken: null, loggedIn: false});
+        return;
+    }
+
+    set({authToken, loggedIn: true});
+}
+
+const setLoggedOutAtom = atom(
+    null,
+    (_get, set) => {
+        set(userStateAtom, {authToken: null, loggedIn: false}),
+        localStorage.removeItem('auth-token');
+    }
+);
+
+const setLoggedInAtom = atom(
+    null,
+    (_get, set, authToken: string) => {
+        set(userStateAtom, {authToken, loggedIn: true});
+        localStorage.setItem('auth-token', authToken);
+    },
+);
+
+const loginAtom = atom(
+    null,
+    async (_get, set, credentials: {username: string, password: string}) => {
+        const response = await fetch('http://localhost:3000/api/auth/login', {
+            method: 'POST',
+            body: JSON.stringify(credentials),
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        });
+
+        const { token } = await response.json() as {token: string};
+
+        set(setLoggedInAtom, token);
+    }
+);
+
+const logoutAtom = setLoggedOutAtom;
+
+const loggedInAtom = atom(get => {
+    const userState = get(userStateAtom)
+    if (userState !== 'pending') {
+        return userState.loggedIn;
+    }
+
+    return 'pending';
+});
+
+const authTokenAtom = atom(get => {
+    const userState = get(userStateAtom);
+
+    if (userState !== 'pending') {
+        return userState.authToken;
+    }
+});
+
+export const userAtomFacade = {
+    loginAtom,
+    logoutAtom,
+    loggedInAtom,
+    authTokenAtom,
+};
+
+export function useUserService() {
+    const [loggedInOrPending] = useAtom(loggedInAtom);
+    const [authToken] = useAtom(authTokenAtom);
+    const [, loginAsync] = useAtom(loginAtom);
+    const [, logout] = useAtom(logoutAtom);
+
+    const login = (credentials: {username: string, password: string}) => {
+        loginAsync(credentials).catch(err => console.error(err));
+    }
+
+    return {
+        loggedIn: loggedInOrPending !== 'pending' && loggedInOrPending,
+        isPending: loggedInOrPending === 'pending',
+        authToken,
+        login,
+        logout,
+    };
+}
+
+
+

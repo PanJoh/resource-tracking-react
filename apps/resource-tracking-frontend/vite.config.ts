@@ -10,6 +10,9 @@ export default defineConfig({
   resolve: {
     alias: {
       '@resource-tracking/dto': path.resolve(basePath, './packages/dto/src/index.ts'),
+      'saga-socket-io': path.resolve(basePath, './packages/saga-socket-io/src/index.ts'),
+      'frontend-utils': path.resolve(basePath, './packages/frontend-utils/src/index.ts'),
+      'jotai-state': path.resolve(basePath, './packages/jotai-state/src/index.ts'),
     }
   },
   plugins: [
