@@ -1,6 +1,5 @@
 import { type ResourcesPayload } from '@resource-tracking/dto';
 import { atom, useAtom, type Store } from 'jotai';
-import { Axios } from 'axios';
 import type { DoRequestService } from 'axios-http-access';
 
 const resourcesStateAtom = atom<ResourcesPayload>([]);
@@ -12,11 +11,6 @@ const resourcesAtom = atom(
 
 const resourcesLoadingAtom = atom(
     get => get(resourcesLoadingStateAtom),
-);
-
-const setResourcesLoadingAtom = atom(
-    null,
-    (_get, set, loading: boolean) => set(resourcesLoadingStateAtom, loading),
 );
 
 const setResourcesAtom = atom(
