@@ -1,8 +1,10 @@
 import { Axios, create as createAxios } from "axios";
 import { createContext } from "react";
 
+console.log(import.meta.env);
+
 const httpClient = createAxios({
-    baseURL: 'http://localhost:3000/api',
+    baseURL: import.meta.env.VITE_BACKEND_URL,
 });
 
 httpClient.interceptors.request.use(request => {

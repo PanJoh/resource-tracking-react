@@ -1,11 +1,11 @@
-import type { Container } from "inversify";
+import type { Container, ServiceIdentifier } from "inversify";
 import { useAtom, useAtomValue } from "jotai";
 import { resourceAtomFacade, type ResourceInfo, type ResourceValueInfo } from "jotai-state";
 import { ResourceServiceToken } from "../view-model-definitions";
 import type { CreateResourceRequest } from "@resource-tracking/dto";
 import { useCallback } from "react";
 
-export type ResourceService = {
+export type     ResourceService = {
     resourceInfo: ResourceInfo | null;
     resourceValueInfo: ResourceValueInfo | null;
     creatingResource: boolean;
@@ -16,14 +16,19 @@ export type ResourceService = {
     createResource: (resource: CreateResourceRequest) => void;
 }
 
-export function useJotaiResourceService(): ResourceService {
-    const resourceInfo = useAtomValue(resourceAtomFacade.resourceInfoAtom);
-    const resourceValueInfo = useAtomValue(resourceAtomFacade.resourceValueAtom);
-    const [, subscribeToResource] = useAtom(resourceAtomFacade.subscribeToResourceAtom);
-    const [, unsubscribeFromResource] = useAtom(resourceAtomFacade.unsubFromResourceAtom);
-    const [, clearResource] = useAtom(resourceAtomFacade.clearResourceAtom);
-    const [, updateResourceValue] = useAtom(resourceAtomFacade.updateResourceValueAtom);
-    const [creatingResource, createResourcePriv ] = useAtom(resourceAtomFacade.createResourceAtom);
+export const resourceAtomsToken = Symbol('resources-atoms-token') as ServiceIdentifier<typeof resourceAtomFacade>;
+
+export const jotaiResourceServiceFactory = (resourceAtoms: typeof resourceAtomFacade) =>
+        () => useJotaiResourceService(resourceAtoms);
+
+export function useJotaiResourceService(resourceAtoms: typeof resourceAtomFacade): ResourceService {
+    const resourceInfo = useAtomValue(resourceAtoms.resourceInfoAtom);
+    const resourceValueInfo = useAtomValue(resourceAtoms.resourceValueAtom);
+    const [, subscribeToResource] = useAtom(resourceAtoms.subscribeToResourceAtom);
+    const [, unsubscribeFromResource] = useAtom(resourceAtoms.unsubFromResourceAtom);
+    const [, clearResource] = useAtom(resourceAtoms.clearResourceAtom);
+    const [, updateResourceValue] = useAtom(resourceAtoms.updateResourceValueAtom);
+    const [creatingResource, createResourcePriv ] = useAtom(resourceAtoms.createResourceAtom);
 
     const createResource = useCallback((resource: CreateResourceRequest) => {
         createResourcePriv(resource).catch(err => console.error(err));
@@ -41,6 +46,11 @@ export function useJotaiResourceService(): ResourceService {
     };
 }
 
-export function initializeResourceServiceForContainer(container: Container) {
-    container.bind(ResourceServiceToken).toConstantValue(useJotaiResourceService);
+export function initializeResourceService(container: Container) {
+    container.bind(resourceAtomsToken).toConstantValue(resourceAtomFacade);
+    container.bind(ResourceServiceToken).toResolvedValue(jotaiResourceServiceFactory, [
+        {
+            serviceIdentifier: resourceAtomsToken,
+        }
+    ]).inSingletonScope();
 }

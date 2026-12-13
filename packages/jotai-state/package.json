@@ -1,0 +1,12 @@
+{
+  "name": "jotai-state",
+  "version": "1.0.0",
+  "description": "",
+  "license": "ISC",
+  "author": "Giannis Pandis (johannespandis@gmail.com)",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "test": "vitest"
+  }
+}

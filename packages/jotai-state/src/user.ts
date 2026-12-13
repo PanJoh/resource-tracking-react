@@ -30,7 +30,7 @@ const setLoggedInAtom = atom(
     (_get, set, authToken: string) => {
         set(userStateAtom, {authToken, loggedIn: true});
         localStorage.setItem('auth-token', authToken);
-    },
+    }, 
 );
 
 const loginAtom = atom(
@@ -67,6 +67,8 @@ const authTokenAtom = atom(get => {
     if (userState !== 'pending') {
         return userState.authToken;
     }
+
+    return null;
 });
 
 export const userAtomFacade = {

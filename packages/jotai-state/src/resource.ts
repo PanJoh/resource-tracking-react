@@ -1,9 +1,8 @@
 import { atom, useAtom, type Store } from "jotai";
-import { selectAtom} from 'jotai/utils';
-import { Axios } from 'axios';
 import { type GetResourceResponse, type CreateResourceRequest } from '@resource-tracking/dto';
 import { io } from 'socket.io-client';
 import { userAtomFacade } from "./user";
+import type { DoRequestService } from "axios-http-access";
 
 
 
@@ -77,7 +76,7 @@ const clearResourceAtom = atom(
     },
 );
 
-const resourceContext = atom<{httpClient: Axios, onResourceCreated: () => void} | null >(null);
+const resourceContext = atom<{doRequestService: DoRequestService, onResourceCreated: () => void} | null >(null);
 
 const fetchResourceAtom = atom(
     null,
@@ -88,17 +87,18 @@ const fetchResourceAtom = atom(
             return;
         }
 
-        const {httpClient } = context;
+        const {doRequestService} = context;
 
         set(clearResourceAtom);
 
-
-
-        const response = await httpClient.get<GetResourceResponse>(`/resources/${id}`);
-        const data = {...response.data, timeStamp: new Date(response.data.timeStamp)};
-        const {name, value, timeStamp, unit } = data;
-        set(resourceInfoStateAtom, {name, unit, id});
-        set(opResourceValueInfoAtom, {value, timeStamp});
+        const doRequestResult = await doRequestService.doRequest(httpClient => httpClient.get<GetResourceResponse>(`/resources/${id}`));
+        if (doRequestResult.type === 'response') {
+            const response = doRequestResult.result;
+            const data = {...response.data, timeStamp: new Date(response.data.timeStamp)};
+            const {name, value, timeStamp, unit } = data;
+            set(resourceInfoStateAtom, {name, unit, id});
+            set(opResourceValueInfoAtom, {value, timeStamp});
+        }
     }
 );
 
@@ -128,7 +128,7 @@ const subscribeToResourceAtom = atom(
         }
 
         set(fetchResourceAtom, id).catch(err => console.error(err));
-        const socket = io('http://localhost:3000', {
+        const socket = io(import.meta.env.VITE_SOCKET_IO_URL, {
             extraHeaders: {
                 authorization: `Bearer ${authToken}`,
             },
@@ -158,7 +158,7 @@ const updateResourceValueAtom = atom(
             return;
         }
 
-        const {httpClient} = context;
+        const doRequestService = context.doRequestService;
 
         const currentResource = get(resourceInfoAtom);
 
@@ -167,9 +167,9 @@ const updateResourceValueAtom = atom(
             return;
         }
 
-        await httpClient.put(`/resources/${currentResource.id}/value-add`, {
+        await doRequestService.doRequest(httpClient => httpClient.put(`/resources/${currentResource.id}/value-add`, {
             addent
-        });
+        }));
     }
 );
 
@@ -185,21 +185,17 @@ const createResourceAtom = atom(
             return;
         }
 
-        const { httpClient } = context;
+        const { doRequestService } = context;
 
         set(creatingResourceAtom, true);
 
-        try {
-            await httpClient.post('/resources', resource);
-            context.onResourceCreated();  
-        } finally {
-            set(creatingResourceAtom, false);
-        }
+        await doRequestService.doRequest(httpClient => httpClient.post('/resources', resource));
+        context.onResourceCreated();  
     },
 );
 
-export function initializeResourceStore(store: Store, httpClient: Axios, onResourceCreated: () => void) {
-    store.set(resourceContext, {httpClient, onResourceCreated});
+export function initializeResourceStore(store: Store, doRequestService: DoRequestService, onResourceCreated: () => void) {
+    store.set(resourceContext, {doRequestService, onResourceCreated});
 }
 
 export const resourceAtomFacade = {

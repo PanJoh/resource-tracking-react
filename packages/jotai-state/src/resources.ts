@@ -1,6 +1,7 @@
 import { type ResourcesPayload } from '@resource-tracking/dto';
 import { atom, useAtom, type Store } from 'jotai';
 import { Axios } from 'axios';
+import type { DoRequestService } from 'axios-http-access';
 
 const resourcesStateAtom = atom<ResourcesPayload>([]);
 const resourcesLoadingStateAtom = atom(false);
@@ -34,27 +35,30 @@ const clearResourcesAtom = atom(
     },
 );
 
-const resourcesContextAtom = atom<{httpClient: Axios} | null>(null);
+const resourcesContextAtom = atom<DoRequestService | null>(null);
 
-export function initializeResourcesStore(store: Store, httpClient: Axios) {
-    store.set(resourcesContextAtom, {httpClient});
+export function initializeResourcesStore(store: Store,  doRequestService: DoRequestService) {
+    store.set(resourcesContextAtom, doRequestService);
 }
 
 const loadResourcesAtom = atom(
     null,
     async (get, set) => {
-        const context = get(resourcesContextAtom);
-        if (context == null) {
+        const doRequestService = get(resourcesContextAtom);
+        if (doRequestService == null) {
             console.error('Loading resources was initiated, but no axios instance was initialized');
             return;
         }
 
-        const {httpClient} = context;
-
         set(resourcesLoadingStateAtom, true);
 
-        const response = await httpClient.get<ResourcesPayload>('/resources');
-        set(setResourcesAtom, response.data);
+        const result = await doRequestService.doRequest(httpClient => httpClient.get<ResourcesPayload>('/resources'));
+        if (result.type === 'response') {
+            const response = result.result;
+            set(setResourcesAtom, response.data);
+        }
+
+        set(resourcesLoadingStateAtom, false);
     }
 );
 

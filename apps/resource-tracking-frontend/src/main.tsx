@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
 import { httpClient, HttpClientProvider } from './http/index.ts'
 import { ThemeProvider } from './theming/ThemeProvider.tsx';
-import { initialize, store as jotaiStore } from 'jotai-state';
+import { initialize, store as jotaiStore, userAtomFacade } from 'jotai-state';
 import { Provider as JotaiProvider } from 'jotai';
 import { Container } from 'inversify';
 import { DiContainerProvider } from '@panjoh/react-inversify-view-models';
@@ -13,10 +13,21 @@ import { initializeResourcesViewModel } from './pages/ResourcesPage/ResourcesVie
 import { initializeAppViewModel } from './components/app/AppViewModel.ts';
 import { initializeCreateResourceDialogViewModel } from './components/resource/CreateResourceDialogViewModel.ts';
 import { initializeUserService } from './services/user.service.ts';
-import { initializeResourceServiceForContainer } from './services/resource.service.ts';
-import { initializeResourcesServiceForContainer } from './services/resources.service.ts';
+import { initializeResourceService } from './services/resource.service.ts';
+import { initializeResourcesService } from './services/resources.service.ts';
+import { createHttpAccess } from 'axios-http-access';
+import { AxiosError } from 'axios';
+//import { loadEnv } from 'vite';
+
+//console.log(await loadEnv('development', process.cwd(), ['VITE_']));
 
 const container = new Container();
+
+const doRequestService = createHttpAccess(httpClient, err => {
+  if (err instanceof AxiosError && err.status == 401) {
+    jotaiStore.set(userAtomFacade.logoutAtom);
+  }
+});
 
 initializeLoginPageViewModel(container);
 initializeResourceViewModel(container);
@@ -24,10 +35,9 @@ initializeResourcesViewModel(container);
 initializeAppViewModel(container);
 initializeCreateResourceDialogViewModel(container);
 initializeUserService(container);
-initializeResourceServiceForContainer(container);
-initializeResourcesServiceForContainer(container);
-
-initialize(jotaiStore, httpClient);
+initializeResourceService(container);
+initializeResourcesService(container);
+initialize(jotaiStore, doRequestService);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

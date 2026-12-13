@@ -1,0 +1,10 @@
+on:
+    pull_request:
+        types: [opened, reopened, synchronize]
+
+jobs:
+    test:
+        uses: ./.github/workflows/test-frontend-workflow.yml
+
+    build:
+        uses: ./.github/workflows/build-frontend-workflow.yml

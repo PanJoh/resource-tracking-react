@@ -1,0 +1,49 @@
+import { vi, describe, test, beforeEach, afterEach, expect} from 'vitest';
+import { useAppViewModel, type AppViewModel } from './AppViewModel';
+import { renderHook, type RenderHookResult } from '@testing-library/react';
+
+
+const logoutMock = vi.fn();
+let loggedInMock = false;
+const useUserServiceMock  = vi.fn().mockImplementation(() => ({
+    loggedIn: loggedInMock,
+    logout: logoutMock,
+}));
+
+describe('app view model unit tests', () => {
+    let appViewModelRenderResult: RenderHookResult<AppViewModel, unknown>
+
+    beforeEach(() => {
+        appViewModelRenderResult = renderHook(() => useAppViewModel(useUserServiceMock));
+    });
+
+    afterEach(() => {
+        vi.clearAllMocks();
+        loggedInMock = false;
+    });
+
+    test('should show initial loggedIn', () => {
+        const vm = appViewModelRenderResult.result.current;
+
+        const {loggedIn} = vm;
+
+        expect (loggedIn).toBe(false);
+    });
+
+    test('should call logout correctly', () => {
+        const vm = appViewModelRenderResult.result.current;
+
+        vm.logout();
+
+        expect(logoutMock).toHaveBeenCalledOnce();
+    });
+
+    test('should show logout after change', () => {
+        loggedInMock = true;
+        appViewModelRenderResult.rerender();
+
+        const { loggedIn} = appViewModelRenderResult.result.current;
+
+        expect(loggedIn).toBe(true);
+    });
+});

@@ -1,15 +1,23 @@
-import type { Container } from "inversify";
+import type { Container, ServiceIdentifier } from "inversify";
 import { useAtom, useAtomValue } from "jotai";
 import { userAtomFacade } from "jotai-state";
 import { UserServiceToken } from "../view-model-definitions";
-import { useUserService as useJotaiUserService} from 'jotai-state';
+import { useCallback } from "react";
 
+export const UserAtomsTocken = Symbol('user-atoms-tocken') as ServiceIdentifier<typeof userAtomFacade>;
 
-export const useUserService = () => {
-    const loggedInOrPending = useAtomValue(userAtomFacade.loggedInAtom);
-    const [, login] = useAtom(userAtomFacade.loginAtom);
-    const [, logout] = useAtom(userAtomFacade.logoutAtom);
-    const authToken = useAtomValue(userAtomFacade.authTokenAtom);
+export const userServiceFactory = (userAtoms: typeof userAtomFacade) =>
+    () => useUserService(userAtoms);
+
+export const useUserService = (userAtoms: typeof userAtomFacade) => {
+    const loggedInOrPending = useAtomValue(userAtoms.loggedInAtom);
+    const [, loginAsync] = useAtom(userAtoms.loginAtom);
+    const [, logout] = useAtom(userAtoms.logoutAtom);
+    const authToken = useAtomValue(userAtoms.authTokenAtom);
+
+    const login = useCallback((credentials: {username: string, password: string}) => {
+        loginAsync(credentials).catch(err => console.error(err));
+    }, [loginAsync]);
 
     
     return {
@@ -22,5 +30,10 @@ export const useUserService = () => {
 };
 
 export function initializeUserService(container: Container) {
-    container.bind(UserServiceToken).toConstantValue(useJotaiUserService);
+    container.bind(UserAtomsTocken).toConstantValue(userAtomFacade);
+    container.bind(UserServiceToken).toResolvedValue(userServiceFactory, [
+        {
+            serviceIdentifier: UserAtomsTocken,
+        }
+    ]).inSingletonScope();
 }
