@@ -6,9 +6,15 @@ cd apps/resource-tracking-frontend
 npm run build
 
 cd ../serve-frontend
-npm npx tsc
+npx tsc
 
 rm -r $PROJECT_ROOT/out >> /dev/null
-cp dist $PROJECT_ROOT/out -r
-cp ../resource-tracking-frontend/dist $PROJECT_ROOT/out/assests
+mkdir $PROJECT_ROOT/out
+cp dist $PROJECT_ROOT/out/dist -r
+cp package.json $PROJECT_ROOT/out/package.json
+cp ../resource-tracking-frontend/dist $PROJECT_ROOT/out/assests -r
+
+cd $PROJECT_ROOT/out
+npm i --omit=dev --package-lock-only
+npm ci
 
