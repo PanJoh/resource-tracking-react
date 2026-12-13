@@ -70,7 +70,7 @@ const opResourceValueInfoAtom = atom(
 
 const clearResourceAtom = atom(
     null,
-    (get, set) => {
+    (_get, set) => {
         set(resourceValueInfoStateAtom, null);
         set(resourceInfoStateAtom, null);
     },
