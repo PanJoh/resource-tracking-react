@@ -2,6 +2,8 @@
 
 PROJECT_ROOT=$(pwd)
 
+docker image rm resource-tracking-frontend:v1
+
 cd apps/resource-tracking-frontend
 npm run build
 
@@ -12,9 +14,11 @@ rm -r $PROJECT_ROOT/out >> /dev/null
 mkdir $PROJECT_ROOT/out
 cp dist $PROJECT_ROOT/out/dist -r
 cp package.json $PROJECT_ROOT/out/package.json
-cp ../resource-tracking-frontend/dist $PROJECT_ROOT/out/assests -r
+cp ../resource-tracking-frontend/dist $PROJECT_ROOT/out/assets -r
 
 cd $PROJECT_ROOT/out
 npm i --omit=dev --package-lock-only
 npm ci
 
+cp $PROJECT_ROOT/docker/frontend/Dockerfile .
+docker build --tag resource-tracking-frontend:v1 .

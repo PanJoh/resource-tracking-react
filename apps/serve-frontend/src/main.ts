@@ -11,7 +11,7 @@ app.get('*splat', (req, res) => {
     res.sendFile(indexHtmlPath);
 });
 
-const PORT = process.env.PORT || 8080
-app.listen(PORT, () => {
+const PORT = process.env.PORT || 5173
+app.listen(+PORT, '0.0.0.0', () => {
     console.log(`Serving frontend from http://localhost:${PORT}`);
 });
