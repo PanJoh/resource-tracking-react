@@ -7,9 +7,14 @@ function onResourceCreatedFactory(store: Store) {
     return () => store.set(resourcesAtomFacade.loadResourcesAtom);
 }
 
+function onResourceDeletedFactory(store: Store) {
+    return () => store.set(resourcesAtomFacade.loadResourcesAtom);
+}
+
 export function initialize(store: Store, doRequestService: DoRequestService) {
     const onResourceCreated = onResourceCreatedFactory(store);
+    const onResourceDeleted = onResourceDeletedFactory(store);
 
     initializeResourcesStore(store, doRequestService);
-    initializeResourceStore(store, doRequestService, onResourceCreated);
+    initializeResourceStore(store, doRequestService, onResourceCreated, onResourceDeleted);
 }

@@ -1,5 +1,5 @@
 import { type ResourcesViewModel } from "../pages/ResourcesPage/ResourcesViewModel";
-import { type ResourceViewModel} from "../pages/ResourcePage/resource-view-model";
+import { type ResourceViewModel} from "../pages/ResourcePage/ResourceViewModel";
 import { type CreateResourceDialogProps, type CreateResourceDialogViewModel } from "../components/resource/CreateResourceDialogViewModel";
 import { type AppViewModel } from "../components/app/AppViewModel";
 import type { LoginPageViewModel } from "../pages/LoginPage/LoginPageViewModel";

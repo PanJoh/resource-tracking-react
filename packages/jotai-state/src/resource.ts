@@ -31,6 +31,7 @@ export type ResourceState = {
 
 const resourceInfoStateAtom = atom<ResourceInfo | null>(null);
 const resourceValueInfoStateAtom = atom<ResourceValueInfo | null>(null);
+const resourceDeletedAtomPriv = atom<boolean | null>(null);
 
 
 const resourceAtom = atom(
@@ -49,6 +50,8 @@ const resourceValueAtom = atom(
 const resourceInfoAtom = atom(
     get => get(resourceInfoStateAtom)
 );
+
+const resourceDeletedAtom = atom(get => get(resourceDeletedAtomPriv));
 
 const opResourceValueInfoAtom = atom(
     get => get(resourceValueInfoStateAtom),
@@ -76,7 +79,13 @@ const clearResourceAtom = atom(
     },
 );
 
-const resourceContext = atom<{doRequestService: DoRequestService, onResourceCreated: () => void} | null >(null);
+export type ResourceContext = {
+    doRequestService: DoRequestService,
+    onResourceCreated: () => void;
+    onResourceDeleted: () => void;
+}
+
+const resourceContext = atom<ResourceContext | null >(null);
 
 const fetchResourceAtom = atom(
     null,
@@ -97,6 +106,7 @@ const fetchResourceAtom = atom(
             const data = {...response.data, timeStamp: new Date(response.data.timeStamp)};
             const {name, value, timeStamp, unit } = data;
             set(resourceInfoStateAtom, {name, unit, id});
+            set(resourceDeletedAtomPriv, false);
             set(opResourceValueInfoAtom, {value, timeStamp});
         }
     }
@@ -128,6 +138,7 @@ const subscribeToResourceAtom = atom(
         }
 
         set(fetchResourceAtom, id).catch(err => console.error(err));
+
         const socket = io(import.meta.env.VITE_SOCKET_IO_URL, {
             extraHeaders: {
                 authorization: `Bearer ${authToken}`,
@@ -139,11 +150,15 @@ const subscribeToResourceAtom = atom(
             set(opResourceValueInfoAtom, {value: data.value, timeStamp: new Date(data.timeStamp)});
         }
 
+        const deletedHandler = () => set(resourceDeletedAtomPriv, true);
+
         socket.on('connect', () => socket.emit('sub-to-resource', id));
+        socket.on(`deleted:${id}`, deletedHandler)
         socket.on(`value-change:${id}`, valueChangeHandler);
 
         set(unsubFromResourceHolderAtom, {unsub: () => {
             socket.off(`value-change:${id}`, valueChangeHandler);
+            socket.off(`deleted:${id}`, deletedHandler);
             socket.disconnect();
         }});
     },
@@ -174,6 +189,7 @@ const updateResourceValueAtom = atom(
 );
 
 const creatingResourceAtom = atom(false);
+const deletingResourceAtom = atom(false);
 
 const createResourceAtom = atom(
     get => get(creatingResourceAtom),
@@ -190,12 +206,42 @@ const createResourceAtom = atom(
         set(creatingResourceAtom, true);
 
         await doRequestService.doRequest(httpClient => httpClient.post('/resources', resource));
+
+        set(creatingResourceAtom, false);
+
         context.onResourceCreated();  
     },
 );
 
-export function initializeResourceStore(store: Store, doRequestService: DoRequestService, onResourceCreated: () => void) {
-    store.set(resourceContext, {doRequestService, onResourceCreated});
+const deleteResourceAtom = atom(
+    get => get(deletingResourceAtom),
+    async (get, set, id: string) => {
+        const context = get(resourceContext);
+
+        if (context == null) {
+            console.error(`deleteResource is triggered, but no http client was injected`);
+            return
+        }
+
+        const { doRequestService } = context;
+
+        set(deletingResourceAtom, true);
+
+        await doRequestService.doRequest(httpClient => httpClient.delete(`/resources/${id}`));
+
+        context.onResourceDeleted();
+
+        set(deletingResourceAtom, false);
+    }
+)
+
+export function initializeResourceStore(
+    store: Store,
+    doRequestService: DoRequestService,
+    onResourceCreated: () => void,
+    onResourceDeleted: () => void,
+) {
+    store.set(resourceContext, {doRequestService, onResourceCreated, onResourceDeleted});
 }
 
 export const resourceAtomFacade = {
@@ -205,9 +251,11 @@ export const resourceAtomFacade = {
     resourceAtom,
     resourceValueAtom,
     resourceInfoAtom,
+    resourceDeletedAtom,
     updateResourceValueAtom,
     clearResourceAtom,
     createResourceAtom,
+    deleteResourceAtom,
 };
 
 export function useResourceFacade() {

@@ -8,6 +8,7 @@ export type ResourceViewModel = {
     updateResourceValue: (addent: number) => void;
     resourceValueInfo: ResourceValueInfo | null;
     resourceInfo: ResourceInfo | null;
+    resourceDeleted: boolean | null;
     loading: boolean;
 }
 
@@ -33,6 +34,7 @@ export function useResourceViewModel(useResourceService: UseResourceService): Re
     const {
         resourceInfo,
         resourceValueInfo,
+        resourceDeleted,
         subscribeToResource,
         unsubscribeFromResource,
         clearResource,
@@ -91,6 +93,7 @@ export function useResourceViewModel(useResourceService: UseResourceService): Re
         updateResourceValue: onUpdateResourceValue,
         resourceValueInfo,
         resourceInfo,
-        loading
+        resourceDeleted,
+        loading,
     }
 }

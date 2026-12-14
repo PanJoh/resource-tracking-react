@@ -109,12 +109,15 @@ export class ResourceService {
         return savedResource.id;
     }
 
+
     async deleteResource(id: string, user: UserEntity) {
         if (! await this.canUserAccessResource(id, user)) {
             throw new ForbiddenHttpResponse(`current user is not allowed to delete resource with id (${id})`);
         }
 
         await this.resourceRepo.delete(id);
+
+        this.io.to(`resource:${id}`).emit(`deleted:${id}`);
 
         return new NoContentHttpResponse();
     }

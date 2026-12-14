@@ -8,9 +8,12 @@ export type ResourcesViewModel = {
     initialized: boolean;
     resources: ResourcesPayload;
     showCreateResourceView: boolean;
+    showConfirmDeleteResourceView: boolean;
     showLoadingIndicator: boolean;
     onCreateResource: () => void;
+    onDeleteResource: (id: string) => void;
     onCreateResourceViewFinished: (resource?: CreateResourceRequest) => void;
+    onConfirmDeleteResourceViewFinished: (decision: 'cancel' | 'confirm') => void;
 }
 
 const resourcesViewModelFactory = (
@@ -24,15 +27,17 @@ export function useResourcesViewModel(
     useResourcesService: UseResourcesService,
 ): ResourcesViewModel {
     const [showCreateResourceView, setShowCreateResourceView] = useState(false);
+    const [showConfirmDeleteResourceView, setShowConfirmDeleteResourceView] = useState(false);
     const [ initialized, setInitialized ] = useState(false);
     const initRef = useRef(true);
+    const idForDeleteResourceRef = useRef<string | null>(null);
 
     const {
         resources,
         loading,
         loadResources
     } = useResourcesService();
-    const {creatingResource, createResource} = useResourceService();
+    const {creatingResource, deletingResource, createResource, deleteResource} = useResourceService();
 
     const onCreateResourceViewFinished = useCallback((resource?: CreateResourceRequest) => {
         setShowCreateResourceView(false);
@@ -46,6 +51,29 @@ export function useResourcesViewModel(
     const onCreateResource = useCallback(() => {
         setShowCreateResourceView(true);
     }, []);
+
+    const onConfirmDeleteResourceViewFinished = useCallback((decision: 'cancel' | 'confirm') => {
+        setShowConfirmDeleteResourceView(false);
+        if (deletingResource || decision === 'cancel') {
+            return;
+        }
+
+        if (idForDeleteResourceRef.current == null) {
+            return;
+        }
+        
+        deleteResource(idForDeleteResourceRef.current);
+    }, [deletingResource, deleteResource]);
+
+    const onDeleteResource = useCallback((id: string) => {
+        if (deletingResource) {
+            return;
+        }
+
+        idForDeleteResourceRef.current = id;
+
+        setShowConfirmDeleteResourceView(true);
+    }, [deletingResource]);
 
     const initialize = useEffectEvent(() => {
         loadResources();
@@ -62,15 +90,18 @@ export function useResourcesViewModel(
         initialize();
     }, [initRef, loadResources]);
 
-    const showLoadingIndicator = !initialized || loading || creatingResource;
+    const showLoadingIndicator = !initialized || loading || creatingResource || deletingResource;
 
     return {
         initialized,
         resources,
         showCreateResourceView,
+        showConfirmDeleteResourceView,
         showLoadingIndicator,
         onCreateResource,
+        onDeleteResource,
         onCreateResourceViewFinished,
+        onConfirmDeleteResourceViewFinished,
     };
 }
 
