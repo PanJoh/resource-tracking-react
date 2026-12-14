@@ -1,4 +1,4 @@
-import { ApplyMiddleware, Body, Controller, Delete, Get, Params, Post, Put, UseGuard } from "@inversifyjs/http-core";
+import { ApplyMiddleware, Body, Controller, Delete, Get, Params, Post, Put } from "@inversifyjs/http-core";
 import { inject } from "inversify";
 import { ResourceService } from "../services/ResourceService.js";
 import { JwtGuardMiddleware } from "../authentication/JwtGuardMiddleware.js";
@@ -52,7 +52,7 @@ export class ResourceController {
 
     @Delete('/:id')
     @ApplyMiddleware(JwtGuardMiddleware)
-    async deleteResource(@CurrentUser() user: UserEntity, @Params({name: id}) id: string) {
+    async deleteResource(@CurrentUser() user: UserEntity, @Params({name: 'id'}) id: string) {
         await this.resourceService.deleteResource(id, user);
     }
 }
