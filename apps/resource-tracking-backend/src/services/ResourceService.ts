@@ -1,7 +1,7 @@
 import { inject, injectable } from "inversify";
 import type { Repository } from "typeorm";
 import { ResourceEntity } from "../entities/Resource.js";
-import { NotFoundHttpResponse, UnauthorizedHttpResponse } from "@inversifyjs/http-core";
+import { ForbiddenHttpResponse, NoContentHttpResponse, NotFoundHttpResponse, UnauthorizedHttpResponse } from "@inversifyjs/http-core";
 import type { UserEntity } from "../entities/UserEntity.js";
 import { IoServerToken } from "@panjoh/inversify-socket-io";
 import type { Server } from "socket.io";
@@ -107,5 +107,15 @@ export class ResourceService {
         const savedResource = await this.resourceRepo.save(resource);
 
         return savedResource.id;
+    }
+
+    async deleteResource(id: string, user: UserEntity) {
+        if (! await this.canUserAccessResource(id, user)) {
+            throw new ForbiddenHttpResponse(`current user is not allowed to delete resource with id (${id})`);
+        }
+
+        await this.resourceRepo.delete(id);
+
+        return new NoContentHttpResponse();
     }
 }

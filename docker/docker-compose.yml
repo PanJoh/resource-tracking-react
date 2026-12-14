@@ -1,0 +1,17 @@
+services:
+  frontend:
+    image: resource-tracking-frontend:v1
+    ports:
+      - 5173:5173
+
+  backend:
+    image: resource-tracking-backend:v1
+    ports:
+      - 3000:3000
+    networks:
+      - resource-tracking
+
+networks:
+  resource-tracking:
+    name: 'resource-tracking'
+    external: true
