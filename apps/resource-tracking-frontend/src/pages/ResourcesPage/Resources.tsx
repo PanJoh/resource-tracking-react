@@ -2,8 +2,10 @@ import { DataGrid, type GridColDef } from '@mui/x-data-grid';
 import { Link } from "react-router";
 import { CreateResourceDialog } from '../../components/resource/CreateResourceDialog';
 import { Box, Button, CircularProgress } from '@mui/material';
+import { red } from '@mui/material/colors'; 
 import { useViewModel } from '@panjoh/react-inversify-view-models';
 import { ResourcesViewModelToken } from '../../view-model-definitions';
+import { ConfirmDeleteResourceDialog } from '../../components/resource/ConfirmDeleteResourceDialog';
 
 function useResourcesViewModel() {
     return useViewModel(ResourcesViewModelToken);
@@ -29,8 +31,14 @@ export function Resources() {
         {
             field: 'value',
             headerName: 'value',
-            width: 150,
+            width: 90,
             valueGetter: (_value, row) => `${row.value} ${row.unit}`
+        },
+        {
+            field: 'ops',
+            headerName: '',
+            renderCell: (params) => 
+                <Button sx={{color: red[900]}} onClick={() => vm.onDeleteResource(`${params.id}`)}>delete</Button>
         }
     ]
 
@@ -40,6 +48,7 @@ export function Resources() {
     const content = (
         <>
             <CreateResourceDialog open={vm.showCreateResourceView} onClose={vm.onCreateResourceViewFinished} />
+            <ConfirmDeleteResourceDialog open={vm.showConfirmDeleteResourceView} onClose={vm.onConfirmDeleteResourceViewFinished} />
             <Box component="div" sx={{
                 display: 'flex',
                 flexDirection: 'column',
