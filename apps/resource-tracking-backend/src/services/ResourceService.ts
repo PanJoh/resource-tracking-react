@@ -6,7 +6,7 @@ import type { UserEntity } from "../entities/UserEntity.js";
 import { IoServerToken } from "@panjoh/inversify-socket-io";
 import type { Server } from "socket.io";
 import { injectRepository } from "@panjoh/inversify-typeorm";
-import type { CreateResourceRequest } from "@resource-tracking/dto";
+import type { CreateResourceRequest, UpdateResourceRequest } from "@resource-tracking/dto";
 
 @injectable()
 export class ResourceService {
@@ -120,5 +120,18 @@ export class ResourceService {
         this.io.to(`resource:${id}`).emit(`deleted:${id}`);
 
         return new NoContentHttpResponse();
+    }
+
+    async updateResource(user: UserEntity, id: string, request: UpdateResourceRequest) {
+        if (! await this.canUserAccessResource(id, user)) {
+            throw new ForbiddenHttpResponse(`current user is not allowed to update resource with id (${id})`);
+        }
+
+        await this.resourceRepo.update({id}, request);
+
+        this.io.to(`resource:${id}`).emit(`value-change:${id}`, request.value);
+
+        return new NoContentHttpResponse();
+
     }
 }

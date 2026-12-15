@@ -6,7 +6,9 @@ import { CurrentUser } from "../decorators/user-decorator.js";
 import type { UserEntity } from "../entities/UserEntity.js";
 import { ParseAddToResourceRequest } from "../dto/add-to-resource-request.js";
 import { ParseCreateResourceRequest } from "../dto/create-resource-reqeust.js";
-import type { AddToResourceRequest, CreateResourceRequest } from "@resource-tracking/dto";
+import type { AddToResourceRequest, CreateResourceRequest, UpdateResourceRequest } from "@resource-tracking/dto";
+import { ParseUpdateResourceRequest } from "../dto/update-resource-request.js";
+import type { id } from "zod/locales";
 
 
 @Controller('/api/resources')
@@ -48,6 +50,16 @@ export class ResourceController {
     @ApplyMiddleware(JwtGuardMiddleware)
     async createResource(@CurrentUser() user: UserEntity, @Body(ParseCreateResourceRequest) request: CreateResourceRequest) {
         return await this.resourceService.createResourceForUser(user, request);
+    }
+
+    @Put('/:id')
+    @ApplyMiddleware(JwtGuardMiddleware)
+    async updateResource(
+        @CurrentUser() user: UserEntity,
+        @Params({name: 'id'}) id: string,
+        @Body(ParseUpdateResourceRequest) request: UpdateResourceRequest
+    ) {
+        return await this.resourceService.updateResource(user, id, request);
     }
 
     @Delete('/:id')

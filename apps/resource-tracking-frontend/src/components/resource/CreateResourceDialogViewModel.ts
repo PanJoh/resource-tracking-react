@@ -1,12 +1,14 @@
 import type { CreateResourceRequest } from "@resource-tracking/dto";
 import type { Container } from "inversify";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useState } from "react";
 import { CreateResourceDialogViewModelToken } from "../../view-model-definitions";
 
 export type CreateResourceDialogProps = {
     open: boolean;
-    onClose: (resource?: CreateResourceRequest) => void
-    clearOnClose?: boolean
+    onClose: (resource?: CreateResourceRequest) => void;
+    forUpdate?: boolean;
+    clearOnClose?: boolean;
+    initialValues?: CreateResourceRequest;
 }
 
 export type CreateResourceDialogViewModel = {
@@ -26,10 +28,10 @@ function validateValues(name: string, unit: string, value: string) {
     return Boolean(name && unit && !isNaN(+value));
 }
 
-export function useCreateResourceDialogViewModel({onClose, clearOnClose = true}: CreateResourceDialogProps) {
-    const [name, setName] = useState('');
-    const [unit, setUnit] = useState('');
-    const [value, setValue] = useState('0');
+export function useCreateResourceDialogViewModel({onClose, clearOnClose = true, initialValues}: CreateResourceDialogProps) {
+    const [name, setName] = useState(initialValues ? initialValues.name : '');
+    const [unit, setUnit] = useState(initialValues ? initialValues.unit : '');
+    const [value, setValue] = useState(initialValues ? initialValues.value.toString() : '0');
 
     const handleDataOnClose = useCallback(() => {
         if (clearOnClose) {
@@ -57,6 +59,18 @@ export function useCreateResourceDialogViewModel({onClose, clearOnClose = true}:
             setValue('0');
         }
     }, [value]);
+
+    const updateValues = useEffectEvent((resource: CreateResourceRequest) => {
+        setName(resource.name);
+        setUnit(resource.unit);
+        setValue(resource.value.toString());
+    })
+
+    useEffect(() => {
+        if (initialValues) {
+            queueMicrotask(() => updateValues(initialValues));
+        }
+    }, [initialValues]);
 
     return {
         onNameChange: setName,

@@ -1,13 +1,14 @@
 import type { Container, ServiceIdentifier } from "inversify";
-import { useAtom, useAtomValue } from "jotai";
+import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { resourceAtomFacade, type ResourceInfo, type ResourceValueInfo } from "jotai-state";
 import { ResourceServiceToken } from "../view-model-definitions";
-import type { CreateResourceRequest } from "@resource-tracking/dto";
+import type { CreateResourceRequest, UpdateResourceRequest } from "@resource-tracking/dto";
 import { useCallback } from "react";
 
 export type ResourceService = {
     resourceInfo: ResourceInfo | null;
     resourceValueInfo: ResourceValueInfo | null;
+    resourceLoading: boolean;
     resourceDeleted: boolean | null;
     creatingResource: boolean;
     deletingResource: boolean;
@@ -16,6 +17,7 @@ export type ResourceService = {
     clearResource: () => void;
     updateResourceValue: (addent: number) => void;
     createResource: (resource: CreateResourceRequest) => void;
+    updateResource: (resourceUpdate: UpdateResourceRequest) => void;
     deleteResource: (id: string) => void;
 }
 
@@ -34,6 +36,8 @@ export function useJotaiResourceService(resourceAtoms: typeof resourceAtomFacade
     const [, updateResourceValue] = useAtom(resourceAtoms.updateResourceValueAtom);
     const [creatingResource, createResourcePriv ] = useAtom(resourceAtoms.createResourceAtom);
     const [deletingResource, deleteResourcePriv ] = useAtom(resourceAtoms.deleteResourceAtom);
+    const updateResourcePriv = useSetAtom(resourceAtomFacade.updateResourceAtom);
+    const resourceLoading = useAtomValue(resourceAtomFacade.resourceLoadingAtom);
 
     const createResource = useCallback((resource: CreateResourceRequest) => {
         createResourcePriv(resource).catch(err => console.error(err));
@@ -43,12 +47,22 @@ export function useJotaiResourceService(resourceAtoms: typeof resourceAtomFacade
         deleteResourcePriv(id).catch(err => console.error(err));
     }, [deleteResourcePriv]);
 
+    const updateResource = useCallback((resourceUpdate: UpdateResourceRequest) => {
+        if (resourceInfo == null) {
+            return;
+        }
+
+        updateResourcePriv(resourceInfo.id, resourceUpdate).catch(err => console.error(err));   
+    }, [resourceInfo, updateResourcePriv]);
+
     return {
         resourceInfo,
         resourceValueInfo,
+        resourceLoading,
         resourceDeleted,
         creatingResource,
         deletingResource,
+        updateResource,
         subscribeToResource,
         unsubscribeFromResource,
         clearResource,

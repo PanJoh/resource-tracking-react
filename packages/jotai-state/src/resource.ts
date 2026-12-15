@@ -1,5 +1,5 @@
 import { atom, useAtom, type Store } from "jotai";
-import { type GetResourceResponse, type CreateResourceRequest } from '@resource-tracking/dto';
+import { type GetResourceResponse, type CreateResourceRequest, type UpdateResourceRequest } from '@resource-tracking/dto';
 import { io } from 'socket.io-client';
 import { userAtomFacade } from "./user";
 import type { DoRequestService } from "axios-http-access";
@@ -31,8 +31,10 @@ export type ResourceState = {
 
 const resourceInfoStateAtom = atom<ResourceInfo | null>(null);
 const resourceValueInfoStateAtom = atom<ResourceValueInfo | null>(null);
+const resourceLoadingAtomPriv = atom(false);
 const resourceDeletedAtomPriv = atom<boolean | null>(null);
 
+const resourceLoadingAtom = atom(get => get(resourceLoadingAtomPriv));
 
 const resourceAtom = atom(
     get => {
@@ -96,6 +98,8 @@ const fetchResourceAtom = atom(
             return;
         }
 
+        set(resourceLoadingAtomPriv, true);
+
         const {doRequestService} = context;
 
         set(clearResourceAtom);
@@ -109,6 +113,8 @@ const fetchResourceAtom = atom(
             set(resourceDeletedAtomPriv, false);
             set(opResourceValueInfoAtom, {value, timeStamp});
         }
+
+        set(resourceLoadingAtomPriv, false);
     }
 );
 
@@ -185,8 +191,35 @@ const updateResourceValueAtom = atom(
         await doRequestService.doRequest(httpClient => httpClient.put(`/resources/${currentResource.id}/value-add`, {
             addent
         }));
+
     }
 );
+
+const updateResourceAtom = atom(
+    null,
+    async (get, set, id: string, payload: UpdateResourceRequest) => {
+        const context = get(resourceContext);
+
+        if (context == null) {
+            throw new Error(`Resource update was triggered, but no http client but no context was set`);
+        }
+
+        const currentResource = get(resourceInfoAtom);
+        
+        if (currentResource != null && currentResource.id === id) {
+            set(resourceLoadingAtomPriv, true);
+        }
+
+        const { doRequestService } = context;
+
+        await doRequestService.doRequest((httpClient) => httpClient.put(`/resources/${id}`, payload));
+
+
+        if (currentResource != null && currentResource.id === id) {
+            set(fetchResourceAtom, id);
+        }
+    }
+)
 
 const creatingResourceAtom = atom(false);
 const deletingResourceAtom = atom(false);
@@ -251,10 +284,12 @@ export const resourceAtomFacade = {
     resourceAtom,
     resourceValueAtom,
     resourceInfoAtom,
+    resourceLoadingAtom,
     resourceDeletedAtom,
     updateResourceValueAtom,
     clearResourceAtom,
     createResourceAtom,
+    updateResourceAtom,
     deleteResourceAtom,
 };
 

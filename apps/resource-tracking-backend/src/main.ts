@@ -54,7 +54,7 @@ const requestUserMap = new WeakMap<IncomingMessage, UserEntity>();
 
 class CorsMiddleware implements Middleware<express.Request, express.Response, express.NextFunction> {
     private cors = cors({
-        origin: ['http://localhost:5173', 'http://localhost:4200'],
+        origin: ['http://localhost:5173', 'http://localhost:4200', 'http://resource-tracking.freedynamicdns.org:5173'],
     });
 
     execute(request: express.Request<ParamsDictionary, any, any, ParsedQs, Record<string, any>>, response: express.Response<any, Record<string, any>>, next: express.NextFunction) {
@@ -98,7 +98,7 @@ const server = http.createServer(application);
 
 const socketIoServer = new SocketIoServer(server, container, {
     cors: {
-        origin: ['http://localhost:5173', 'http://localhost:4200'],
+        origin: ['http://localhost:5173', 'http://localhost:4200', 'http://resource-tracking.freedynamicdns.org:5173'],
         methods: ['GET', 'POST'],
     },
     adapter: createAdapter(pubClient, subClient),
