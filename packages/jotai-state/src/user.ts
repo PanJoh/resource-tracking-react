@@ -57,7 +57,7 @@ const signingUpAtom = atom(get => get(signingUpAtomPriv));
 
 const signupAtom = atom(
     null,
-    async (get, set, request: SignUpRequest) => {
+    async (_get, set, request: SignUpRequest) => {
         set(signingUpAtomPriv, true);
         try {
             await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/sign-up`, {

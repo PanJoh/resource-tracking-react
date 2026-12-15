@@ -8,16 +8,21 @@ import type { userAtomFacade } from 'jotai-state';
 
 const loginAtomSetterMock = vi.fn();
 const logoutAtomSetterMock = vi.fn();
+const signupAtomSetterMock = vi.fn();
 const loggedInAtom = atom<boolean | 'pending'>('pending');
 const loginAtom = atom(null, loginAtomSetterMock);
 const logoutAtom  = atom(null, logoutAtomSetterMock);
 const authTokenAtom = atom<string | null>(null);
+const signingUpAtom = atom(false);
+const signupAtom = atom(null, signupAtomSetterMock);
 
 const userAtomFacadeMock: typeof userAtomFacade = {
     loggedInAtom,
     loginAtom,
     logoutAtom,
     authTokenAtom,
+    signingUpAtom,
+    signupAtom,
 };
 
 const useUserService = userServiceFactory(userAtomFacadeMock);
