@@ -23,6 +23,7 @@ const DoRequestServiceMock = {
 };
 
 const onResourceCreatedMock = vi.fn();
+const onResourceDeletedMock = vi.fn();
 
 const ioMocks = vi.hoisted(() => {
     const onMock = vi.fn();
@@ -91,7 +92,7 @@ describe('resource atoms unit tests', () => {
         vi.spyOn(axiosMock, 'post').mockImplementation(() => Promise.resolve(null));
         vi.spyOn(axiosMock, 'put').mockImplementation(() => Promise.resolve(null));
 
-        initializeResourceStore(store, DoRequestServiceMock, onResourceCreatedMock);
+        initializeResourceStore(store, DoRequestServiceMock, onResourceCreatedMock, onResourceDeletedMock);
     });
 
     async function fetchResourceHelper(testResource: GetResourceResponse) {

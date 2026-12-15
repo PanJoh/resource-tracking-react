@@ -36,7 +36,7 @@ const setLoggedInAtom = atom(
 const loginAtom = atom(
     null,
     async (_get, set, credentials: {username: string, password: string}) => {
-        const response = await fetch('http://localhost:3000/api/auth/login', {
+        const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/login`, {
             method: 'POST',
             body: JSON.stringify(credentials),
             headers: {

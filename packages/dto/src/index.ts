@@ -38,6 +38,8 @@ export const GetResourceResponseSchema = z.object({
 
 export const ResourcesPayloadSchema = z.array(GetResourceResponseSchema);
 
+export const UpdateResourceRequestSchema = CreateResourceRequestSchema;
+
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
 export type SignUpRequest = z.infer<typeof SignUpRequestSchema>;
 export type CreateResourceRequest = z.infer<typeof CreateResourceRequestSchema>;
@@ -45,3 +47,4 @@ export type AddToResourceRequest = z.infer<typeof AddToResourceRequestSchema>;
 export type LoginResponse = z.infer<typeof LoginResponseSchema>;
 export type GetResourceResponse = z.infer<typeof GetResourceResponseSchema>;
 export type ResourcesPayload = z.infer<typeof ResourcesPayloadSchema>;
+export type UpdateResourceRequest = CreateResourceRequest;

@@ -1,14 +1,9 @@
 import { Box, Button, Dialog, DialogTitle, FormControl, InputLabel, OutlinedInput } from "@mui/material";
 import { useViewModel } from "@panjoh/react-inversify-view-models";
-import type { CreateResourceRequest } from "@resource-tracking/dto";
 import { useId } from "react";
 import { CreateResourceDialogViewModelToken } from "../../view-model-definitions";
+import type { CreateResourceDialogProps } from "./CreateResourceDialogViewModel";
 
-type CreateResourceDialogProps = {
-    open: boolean;
-    onClose: (resource?: CreateResourceRequest) => void
-    clearOnClose?: boolean
-}
 
 function useCreateResourceDialogViewModel(props: CreateResourceDialogProps) {
     return useViewModel(CreateResourceDialogViewModelToken, props);
@@ -20,15 +15,18 @@ export function CreateResourceDialog(props: CreateResourceDialogProps) {
     const valueId = useId();
     const unitId = useId();
 
-    const { open } = props;
+    const { open, forUpdate } = props;
 
     if (vm == null) {
         return <></>
     }
 
+    const actionButtonText = forUpdate ? 'Update' : 'Create';
+    const title = forUpdate ? 'Update Resource' : 'Create Resource';
+
     return (
         <Dialog onClose={() => vm.abort()} open={open}>
-            <DialogTitle>Create Resource</DialogTitle>
+            <DialogTitle>{title}</DialogTitle>
             <Box component="div" sx={{display: 'flex', flexDirection: 'column'}}>
                 <FormControl>
                     <InputLabel htmlFor={`${nameId}-input`}>Name</InputLabel>
@@ -55,7 +53,7 @@ export function CreateResourceDialog(props: CreateResourceDialogProps) {
                         value={vm.unit}
                         label="Unit"/>
                 </FormControl>
-                <Button disabled={!vm.canCreateResource} onClick={vm.onCreateResource}>Create</Button>
+                <Button disabled={!vm.canCreateResource} onClick={vm.onCreateResource}>{actionButtonText}</Button>
             </Box>
         </Dialog>
     );

@@ -13,6 +13,7 @@ const clearResourceAtomSetterMock = vi.fn();
 const createResourceAtomSetterMock = vi.fn();
 const deleteResourceAtomSetterMock = vi.fn();
 const deleteResourceAtomGetterMock = vi.fn();
+const updateResourceAtomSetterMock = vi.fn();
 
 const creatingResourceAtom = atom(false);
 const resourceAtom = atom<{resourceInfo: ResourceInfo | null, resourceValueInfo: ResourceValueInfo | null}>(
@@ -28,18 +29,22 @@ const clearResourceAtom = atom(null, clearResourceAtomSetterMock);
 const createResourceAtom = atom(get => get(creatingResourceAtom), createResourceAtomSetterMock);
 const resourceDeletedAtom = atom<boolean | null>(null);
 const deleteResourceAtom = atom(deleteResourceAtomGetterMock, deleteResourceAtomSetterMock);
+const resourceLoadingAtom = atom(false);
+const updateResourceAtom = atom(null, updateResourceAtomSetterMock);
 
 const resourceAtomFacadeMock: typeof resourceAtomFacade = {
     resourceAtom,
     resourceValueAtom,
     resourceInfoAtom,
     resourceDeletedAtom,
+    resourceLoadingAtom,
     fetchResourceAtom,
     subscribeToResourceAtom,
     unsubFromResourceAtom,
     updateResourceValueAtom,
     clearResourceAtom,
     createResourceAtom,
+    updateResourceAtom,
     deleteResourceAtom,
 };
 
