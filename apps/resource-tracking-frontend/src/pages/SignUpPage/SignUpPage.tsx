@@ -43,14 +43,27 @@ export function SignUpPage() {
 
     if (signingUp) {
         return  (
-            <Box component="div" sx={{height: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center'}}>
+            <Box component="div" sx={{
+                height: '100%',
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center'
+            }}>
                 <CircularProgress aria-label='signing-up...' />
             </Box>
         );
     }
 
     return (
-        <Box component="div" sx={{display: 'flex', flexDirection: 'column', paddingTop: 4, gap: 4, alignItems: 'center'}}>
+        <Box component="div" sx={{
+            height: '100%',
+            boxSizing: 'border-box',
+            overflowY: 'auto',
+            display: 'flex',
+            flexDirection: 'column',
+            paddingTop: 4, gap: 4,
+            alignItems: 'center'
+        }}>
           <FormControl>
             <InputLabel htmlFor={usernameInputId}>Username</InputLabel>
             <OutlinedInput 
