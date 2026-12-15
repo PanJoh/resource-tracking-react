@@ -1,3 +1,4 @@
+import type { SignUpRequest } from "@resource-tracking/dto";
 import { atom, useAtom } from "jotai";
 
 export type UserState = {
@@ -50,6 +51,30 @@ const loginAtom = atom(
     }
 );
 
+const signingUpAtomPriv = atom(false);
+
+const signingUpAtom = atom(get => get(signingUpAtomPriv));
+
+const signupAtom = atom(
+    null,
+    async (_get, set, request: SignUpRequest) => {
+        set(signingUpAtomPriv, true);
+        try {
+            await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/sign-up`, {
+                method: 'POST',
+                body: JSON.stringify(request),
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            });
+        } catch (err) {
+            console.error(err);
+        }
+
+        set(signingUpAtomPriv, false);
+    }
+)
+
 const logoutAtom = setLoggedOutAtom;
 
 const loggedInAtom = atom(get => {
@@ -74,6 +99,8 @@ const authTokenAtom = atom(get => {
 export const userAtomFacade = {
     loginAtom,
     logoutAtom,
+    signupAtom,
+    signingUpAtom,
     loggedInAtom,
     authTokenAtom,
 };

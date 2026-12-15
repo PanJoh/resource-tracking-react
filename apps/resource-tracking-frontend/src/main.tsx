@@ -18,6 +18,7 @@ import { initializeResourcesService } from './services/resources.service.ts';
 import { createHttpAccess } from 'axios-http-access';
 import { AxiosError } from 'axios';
 import { initializeConfirmDeleteResourceDialogViewModel } from './components/resource/ConfirmDeleteResourceDialogVieModel.tsx';
+import { initializeSignUpViewModel } from './pages/SignUpPage/SignUpViewModel.ts';
 //import { loadEnv } from 'vite';
 
 //console.log(await loadEnv('development', process.cwd(), ['VITE_']));
@@ -36,6 +37,7 @@ initializeResourcesViewModel(container);
 initializeAppViewModel(container);
 initializeCreateResourceDialogViewModel(container);
 initializeConfirmDeleteResourceDialogViewModel(container);
+initializeSignUpViewModel(container);
 initializeUserService(container);
 initializeResourceService(container);
 initializeResourcesService(container);

@@ -2,6 +2,7 @@ import { Button, FormControl, styled, type Theme } from '@mui/material';
 import { useId } from 'react';
 import AppOutlinedInput from '../../../components/app-custom/AppOutlinedInput';
 import AppInputLabel from '../../../components/app-custom/AppInputLabel';
+import { Link } from 'react-router';
 
 function loginFormBorderColor(theme: Theme) {
     if (theme.vars != null) {
@@ -127,6 +128,7 @@ export function LoginForm({
                     onBlur={validatePassword}/>
             </FormControl>
             <Button onClick={login} disabled={!loginEnabled}>Login</Button>
+            <Link to="/sign-up">Sign Up</Link>
         </LoginFormControls>
     );
 }
