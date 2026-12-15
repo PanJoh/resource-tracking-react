@@ -6,13 +6,16 @@ import type { LoginPageViewModel } from "../pages/LoginPage/LoginPageViewModel";
 import { createHookServiceIdentifier } from "@panjoh/react-inversify-view-models";
 import type { ResourceService } from "../services/resource.service";
 import type { ResourcesService } from "../services/resources.service";
+import type { SignUpRequest } from "@resource-tracking/dto";
 
 export type UserService = {
     loggedIn: boolean;
     isPending: boolean;
+    signingUp: boolean;
     authToken: string | null | undefined;
     login: (credentials: {username: string, password: string}) => void;
     logout: () => void;
+    signUp: (request: SignUpRequest) => Promise<void>;
 }
 
 export type UseUserService = () => UserService;

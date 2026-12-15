@@ -17,6 +17,7 @@ import LoggedInGuard from './guards/LoggedInGuard';
 import { AppContent, AppMain, AppShell } from './components/app/app-containers';
 import { useViewModel } from '@panjoh/react-inversify-view-models';
 import { AppViewModelToken } from './view-model-definitions';
+import { SignUpPage } from './pages/SignUpPage/SignUpPage';
  
 const drawerWidth = 200;
 
@@ -51,6 +52,7 @@ function App() {
               <Route path='/resources/:id' element={<LoggedInGuard element={<Resource />} />} />
               <Route path="/" element={<Redirect path="/resources" />} />
               <Route path="/login" element={<LoginPage />} />
+              <Route path="/sign-up" element={<SignUpPage />}/>
             </Routes>
           </AppMain>
         </AppContent>
