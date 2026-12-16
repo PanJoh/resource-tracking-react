@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+
+cd docker
+docker compose down
+cd ..
+
+./scripts/build-frontend-docker-image
+./scripts/build-backend-docker-image
+
+cd docker
+docker compose up

@@ -53,13 +53,14 @@ export const signUpViewModelFactory = (useUserService: () => UserService) => ():
     );
 
     useEffect(() => {
+        if (!initRef.current) {
+            return;
+        }
+
         if (isPending) {
             return;
         }
 
-        if (!initRef.current) {
-            return;
-        }
 
         initRef.current = false;
 

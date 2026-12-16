@@ -2,21 +2,10 @@
 
 PROJECT_ROOT=$(pwd)
 
-cd apps/resource-tracking-backend
-npm run build:prod
+docker stop resource-tracking-backend
+docker rm resource-tracking-backend
 
-rm $PROJECT_ROOT/out -r >> /dev/null
-mkdir $PROJECT_ROOT/out
-cp dist $PROJECT_ROOT/out -r
-cp package.json $PROJECT_ROOT/out
-cp .prod.env $PROJECT_ROOT/out/.env
+./scripts/build-backend-docker-image
 
-cd $PROJECT_ROOT/out
-cp ../docker/backend/Dockerfile .
-npm i --omit=dev --package-lock-only
 
-docker stop resource-tracking-backend || true
-docker rm resource-tracking-backend || true
-docker image rm resource-tracking-backend:v1 || true
-docker build -t resource-tracking-backend:v1 .
-docker run -p 3000:3000 --net=resource-tracking --name resource-tracking-backend resource-tracking-backend:v1
+docker run -p 3000:3000 --net resource-tracking --name resource-tracking-backend resource-tracking-backend:v1

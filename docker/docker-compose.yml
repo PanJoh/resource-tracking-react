@@ -1,4 +1,57 @@
 services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: resource_tracking_postgres
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin-pwd
+      POSTGRES_DB: resource_tracking
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U rt_usr_k9mxpq -d resource_tracking']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - resource-tracking
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: resource_tracking_pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: johannespandis@gmail.com
+      PGADMIN_DEFAULT_PASSWORD: default-pwd
+    ports:
+      - '5050:80'
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - resource-tracking
+
+  redis:
+    image: redis:7-alpine
+    container_name: resource_tracking_redis
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - resource-tracking
+
   frontend:
     image: resource-tracking-frontend:v1
     ports:
@@ -8,10 +61,19 @@ services:
     image: resource-tracking-backend:v1
     ports:
       - 3000:3000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     networks:
       - resource-tracking
 
 networks:
   resource-tracking:
     name: 'resource-tracking'
-    external: true
+
+volumes:
+  postgres_data:
+  pgadmin_data:
+  redis_data:
