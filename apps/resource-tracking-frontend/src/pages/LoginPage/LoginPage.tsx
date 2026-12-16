@@ -15,7 +15,7 @@ export function LoginPage() {
         return <></>
     }
 
-    if (vm.isPending) {
+    if (!vm.initialized) {
         return <></>
     }
 
