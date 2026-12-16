@@ -37,6 +37,7 @@ const setLoggedInAtom = atom(
 const loginAtom = atom(
     null,
     async (_get, set, credentials: {username: string, password: string}) => {
+        set(userStateAtom, 'pending');
         const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/login`, {
             method: 'POST',
             body: JSON.stringify(credentials),

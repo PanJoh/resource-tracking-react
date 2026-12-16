@@ -14,7 +14,7 @@ export const typeOrmModule = createTypeOrmModule({
     database: process.env.POSTGRES_DATABASE ?? 'resource-tracking',
     username: process.env.POSTGRES_USERNAME ?? 'resource-tracking',
     password: process.env.POSTGRES_PASSWORD ?? 'resource-tracking-pwd',
-    synchronize: process.env.NODE_ENV === 'development',
+    synchronize: process.env.NODE_ENV === 'development' || process.env.DB_SYNC === 'true',
 }, [UserEntity, ResourceEntity]);
 
 // export const dataSource = new DataSource({

@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { LoginPageViewModelToken, UserServiceToken, type UseUserService} from "../../view-model-definitions";
 import type { Container } from "inversify";
 
@@ -9,12 +9,12 @@ export type LoginPageViewModel = {
     validateUserName: () => void;
     validatePassword: () => void;
     login: () => void;
+    initialized: boolean;
     username: string;
     password: string;
     userInputError: boolean;
     passwordInputError: boolean;
     loginEnabled: boolean;
-    isPending: boolean;
 }
 
 
@@ -39,6 +39,8 @@ export default function useLoginPageViewModel(useUserService: UseUserService): L
     const [password, setPassword] = useState('');
     const [userInputError, setUserInputError] = useState(false);
     const [passwordInputError, setPasswordInputError] = useState(false);
+    const [initialized, setInitialzed] = useState(false);
+    const initRef = useRef(true);
     
     const onUsernameInputChange = useCallback((value: string) => {
         setUsername(value);
@@ -77,11 +79,36 @@ export default function useLoginPageViewModel(useUserService: UseUserService): L
     const loginEnabled = Boolean(username && password);
 
     useEffect(() => {
+        if (!initRef.current) {
+            return;
+        }
+
+        if (isPending) {
+            return
+        }
+
+        initRef.current = false;
+
         if (loggedIn) {
             navigate('/resources');
             return;
         }
-    }, [loggedIn, navigate]);
+
+        queueMicrotask(() => {
+            setInitialzed(true);
+        });
+
+    }, [loggedIn, navigate, isPending]);
+
+    useEffect(() => {
+        if(!initialized) {
+            return;
+        }
+
+        if (loggedIn) {
+            navigate('/resources');
+        }
+    }, [loggedIn, navigate, initialized]);
 
     return {
         onUsernameInputChange,
@@ -89,11 +116,11 @@ export default function useLoginPageViewModel(useUserService: UseUserService): L
         validateUserName,
         validatePassword,
         login: onLogin,
+        initialized,
         username,
         password,
         userInputError,
         passwordInputError,
         loginEnabled,
-        isPending,
     }    
 }
