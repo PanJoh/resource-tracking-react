@@ -1,5 +1,5 @@
 import type { SignUpRequest } from "@resource-tracking/dto";
-import { atom, useAtom } from "jotai";
+import { atom } from "jotai";
 
 export type UserState = {
     authToken: string | null;
@@ -105,25 +105,3 @@ export const userAtomFacade = {
     loggedInAtom,
     authTokenAtom,
 };
-
-export function useUserService() {
-    const [loggedInOrPending] = useAtom(loggedInAtom);
-    const [authToken] = useAtom(authTokenAtom);
-    const [, loginAsync] = useAtom(loginAtom);
-    const [, logout] = useAtom(logoutAtom);
-
-    const login = (credentials: {username: string, password: string}) => {
-        loginAsync(credentials).catch(err => console.error(err));
-    }
-
-    return {
-        loggedIn: loggedInOrPending !== 'pending' && loggedInOrPending,
-        isPending: loggedInOrPending === 'pending',
-        authToken,
-        login,
-        logout,
-    };
-}
-
-
-
