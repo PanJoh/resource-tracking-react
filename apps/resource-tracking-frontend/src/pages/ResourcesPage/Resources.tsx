@@ -6,6 +6,7 @@ import { red } from '@mui/material/colors';
 import { useViewModel } from '@panjoh/react-inversify-view-models';
 import { ResourcesViewModelToken } from '../../view-model-definitions';
 import { ConfirmDeleteResourceDialog } from '../../components/resource/ConfirmDeleteResourceDialog';
+import { Delete } from '@mui/icons-material';
 
 function useResourcesViewModel() {
     return useViewModel(ResourcesViewModelToken);
@@ -37,8 +38,11 @@ export function Resources() {
         {
             field: 'ops',
             headerName: '',
-            renderCell: (params) => 
-                <Button sx={{color: red[900]}} onClick={() => vm.onDeleteResource(`${params.id}`)}>delete</Button>
+            renderCell: (params) => ( 
+                <Box sx={{width: '100%', height: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center'}}>
+                    <Button sx={{color: red[900]}} onClick={() => vm.onDeleteResource(`${params.id}`)}><Delete /></Button>
+                </Box>
+            ),
         }
     ]
 

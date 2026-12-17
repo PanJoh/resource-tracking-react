@@ -68,7 +68,6 @@ export function useResourceViewModel(useResourceService: UseResourceService): Re
     });
 
     const unInitialize = useEffectEvent(() => {
-        console.log('running uninitialization for resource')
         unsubscribeFromResource();
     });
 
@@ -102,7 +101,6 @@ export function useResourceViewModel(useResourceService: UseResourceService): Re
 
 
     useEffect(() => {
-        console.log('effect for unmount');
         return () => {
             unInitialize();
             runInit.current = true;

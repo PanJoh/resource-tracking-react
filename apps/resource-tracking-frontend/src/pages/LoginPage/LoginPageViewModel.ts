@@ -2,6 +2,7 @@ import { useNavigate } from "react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LoginPageViewModelToken, UserServiceToken, type UseUserService} from "../../view-model-definitions";
 import type { Container } from "inversify";
+import { useLocalStore } from "../../lib/local-store.ts";
 
 export type LoginPageViewModel = {
     onUsernameInputChange: (value: string) => void;
@@ -39,7 +40,7 @@ export default function useLoginPageViewModel(useUserService: UseUserService): L
     const [password, setPassword] = useState('');
     const [userInputError, setUserInputError] = useState(false);
     const [passwordInputError, setPasswordInputError] = useState(false);
-    const [initialized, setInitialzed] = useState(false);
+    const [initialized, setInitialized] = useLocalStore(false);
     const initRef = useRef(true);
     
     const onUsernameInputChange = useCallback((value: string) => {
@@ -94,11 +95,9 @@ export default function useLoginPageViewModel(useUserService: UseUserService): L
             return;
         }
 
-        queueMicrotask(() => {
-            setInitialzed(true);
-        });
+        setInitialized(true);
 
-    }, [loggedIn, navigate, isPending]);
+    }, [loggedIn, navigate, isPending, setInitialized]);
 
     useEffect(() => {
         if(!initialized) {

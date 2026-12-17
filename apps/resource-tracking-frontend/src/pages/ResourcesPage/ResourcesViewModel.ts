@@ -1,8 +1,9 @@
 import type { CreateResourceRequest, ResourcesPayload } from "@resource-tracking/dto";
-import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Container } from "inversify";
 import { ResourceServiceToken, ResourcesServiceToken, ResourcesViewModelToken, type UseResourceService } from "../../view-model-definitions";
 import type { UseResourcesService } from "../../services/resources.service";
+import { useLocalStore } from "../../lib/local-store.ts";
 
 export type ResourcesViewModel = {
     initialized: boolean;
@@ -28,7 +29,7 @@ export function useResourcesViewModel(
 ): ResourcesViewModel {
     const [showCreateResourceView, setShowCreateResourceView] = useState(false);
     const [showConfirmDeleteResourceView, setShowConfirmDeleteResourceView] = useState(false);
-    const [ initialized, setInitialized ] = useState(false);
+    const [ initialized, setInitialized ] = useLocalStore(false);
     const initRef = useRef(true);
     const idForDeleteResourceRef = useRef<string | null>(null);
 
@@ -75,11 +76,6 @@ export function useResourcesViewModel(
         setShowConfirmDeleteResourceView(true);
     }, [deletingResource]);
 
-    const initialize = useEffectEvent(() => {
-        loadResources();
-        setInitialized(true);
-    });
-
     useEffect(() => {
         if (!initRef.current) {
             return;
@@ -87,8 +83,9 @@ export function useResourcesViewModel(
 
         initRef.current = false;
 
-        initialize();
-    }, [initRef, loadResources]);
+        loadResources();
+        setInitialized(true);
+    }, [initRef, loadResources, setInitialized]);
 
     const showLoadingIndicator = !initialized || loading || creatingResource || deletingResource;
 

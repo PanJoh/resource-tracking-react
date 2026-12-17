@@ -201,7 +201,7 @@ const updateResourceAtom = atom(
         const context = get(resourceContext);
 
         if (context == null) {
-            throw new Error(`Resource update was triggered, but no http client but no context was set`);
+            throw new Error(`Resource update was triggered, but no context was set`);
         }
 
         const currentResource = get(resourceInfoAtom);

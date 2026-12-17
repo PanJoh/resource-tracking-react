@@ -6,8 +6,6 @@ import type { UserService } from '../../view-model-definitions';
 
 const navigateMock = vi.hoisted(() => vi.fn());
 
-const scheduleAsync = () => new Promise<void>(resolve => setTimeout(resolve, 0));
-
 vi.mock('react-router', async (importOriginal) => {
     const mod = await importOriginal<object>();
 
@@ -74,14 +72,9 @@ describe('Login Page View Model unit tests', () => {
         expect(initialized).toBe(false);
     });
 
-    test('should initialize without calling navigate', async () => {
+    test('should initialize without calling navigate', () => {
         userServiceMock.isPending = false;
         userServiceMock.loggedIn = false;
-
-        renderHookResult.rerender({useUserService: useUserServiceMock});
-
-        await scheduleAsync();
-
         renderHookResult.rerender({useUserService: useUserServiceMock});
 
         const { initialized } = renderHookResult.result.current;
@@ -90,13 +83,11 @@ describe('Login Page View Model unit tests', () => {
         expect(navigateMock).not.toHaveBeenCalled();
     });
 
-    test('should navigate after loggedin', async () => {
+    test('should navigate after loggedin', () => {
         userServiceMock.isPending = false;
         userServiceMock.loggedIn = false;
 
         renderHookResult.rerender({useUserService: useUserServiceMock});
-
-        await scheduleAsync();
 
         expect(navigateMock).not.toHaveBeenCalled();
 
@@ -173,6 +164,5 @@ describe('Login Page View Model unit tests', () => {
         renderHookResult.result.current.login();
 
         expect(userServiceMock.login).toHaveBeenCalledWith({username: 'test-user', password: 'password'});
-
-    })
+    });
 });
