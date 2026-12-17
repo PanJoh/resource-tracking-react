@@ -2,6 +2,7 @@ import { useViewModel } from "@panjoh/react-inversify-view-models";
 import { LoginForm } from "./components/LoginForm";
 import LoginPageContainer from "./components/LoginPageContainer";
 import { LoginPageViewModelToken } from "../../view-model-definitions";
+import { Box, CircularProgress } from "@mui/material";
 
 
 function useLoginPageViewModel() {
@@ -15,8 +16,14 @@ export function LoginPage() {
         return <></>
     }
 
-    if (!vm.initialized) {
-        return <></>
+    const spinner = (
+        <Box component="div" sx={{height: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center'}}>
+            <CircularProgress aria-label='loading...' />
+        </Box>
+    );
+
+    if (vm.showLoadingState) {
+        return spinner;
     }
 
     return (

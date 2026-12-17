@@ -79,7 +79,7 @@ export function Resources() {
         <Box component="div" sx={{height: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center'}}>
             <CircularProgress aria-label='loading...' />
         </Box>
-    )
+    );
 
     return showSpinner
         ? spinner

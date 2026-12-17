@@ -85,7 +85,7 @@ export function useResourcesViewModel(
 
         loadResources();
         setInitialized(true);
-    }, [initRef, loadResources, setInitialized]);
+    }, [loadResources, setInitialized]);
 
     const showLoadingIndicator = !initialized || loading || creatingResource || deletingResource;
 

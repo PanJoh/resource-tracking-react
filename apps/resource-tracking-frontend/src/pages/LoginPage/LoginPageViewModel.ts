@@ -10,7 +10,7 @@ export type LoginPageViewModel = {
     validateUserName: () => void;
     validatePassword: () => void;
     login: () => void;
-    initialized: boolean;
+    showLoadingState: boolean;
     username: string;
     password: string;
     userInputError: boolean;
@@ -109,13 +109,15 @@ export default function useLoginPageViewModel(useUserService: UseUserService): L
         }
     }, [loggedIn, navigate, initialized]);
 
+    const showLoadingState = !initialized || isPending;
+
     return {
         onUsernameInputChange,
         onPasswordInputChange,
         validateUserName,
         validatePassword,
         login: onLogin,
-        initialized,
+        showLoadingState,
         username,
         password,
         userInputError,
