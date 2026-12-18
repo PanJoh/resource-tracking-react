@@ -1,11 +1,31 @@
 #!/usr/bin/env bash
 
-cd docker
-docker compose down
-cd ..
+npx zx ./scripts/docker-run.mjs "$@"
 
-./scripts/build-frontend-docker-image
-./scripts/build-backend-docker-image
+# detached="false"
 
-cd docker
-docker compose up
+# args=$#
+
+# for (( i=1; i<=$args; i+=1))
+# do
+#     echo "${!i}"
+  
+#     if [[ "${!i}" == "--detached" || "${!i}" == "-d" ]]; then
+#         detached="true"
+#     fi
+# done 
+
+# cd docker
+# docker compose down
+# cd ..
+
+# ./scripts/build-frontend-docker-image
+# ./scripts/build-backend-docker-image
+
+# cd docker
+
+# if [[ "$detached" == "true" ]]; then 
+#     docker compose up -d
+# else
+#     docker cmpose up
+# fi

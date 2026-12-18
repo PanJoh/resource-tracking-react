@@ -1,21 +1,23 @@
 #!/usr/bin/env bash
 
-PROJECT_ROOT=$(pwd)
+npx zx ./scripts/build-backend-docker-image.mjs
 
-docker image rm resource-tracking-backend:v1
+# PROJECT_ROOT=$(pwd)
 
-cd apps/resource-tracking-backend
-npm run build:prod
+# docker image rm resource-tracking-backend:v1
 
-rm $PROJECT_ROOT/out -r >> /dev/null
-mkdir $PROJECT_ROOT/out
-cp dist $PROJECT_ROOT/out -r
-cp package.json $PROJECT_ROOT/out
-cp .docker-run.env $PROJECT_ROOT/out/.env
+# cd apps/resource-tracking-backend
+# npm run build:prod
 
-cd $PROJECT_ROOT/out
-cp ../docker/backend/Dockerfile .
-npm i --omit=dev --package-lock-only
-docker build -t resource-tracking-backend:v1 .
+# rm $PROJECT_ROOT/out -r >> /dev/null
+# mkdir $PROJECT_ROOT/out
+# cp dist $PROJECT_ROOT/out -r
+# cp package.json $PROJECT_ROOT/out
+# cp .docker-run.env $PROJECT_ROOT/out/.env
+
+# cd $PROJECT_ROOT/out
+# cp ../docker/backend/Dockerfile .
+# npm i --omit=dev --package-lock-only
+# docker build -t resource-tracking-backend:v1 .
 
 

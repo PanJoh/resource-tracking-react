@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 
-PROJECT_ROOT=$(pwd)
+npx zx ./scripts/deploy-backend-to-docker.mjs
 
-docker stop resource-tracking-backend
-docker rm resource-tracking-backend
+# PROJECT_ROOT=$(pwd)
 
-./scripts/build-backend-docker-image
+# docker stop resource-tracking-backend
+# docker rm resource-tracking-backend
+
+# ./scripts/build-backend-docker-image
 
 
-docker run -p 3000:3000 --net resource-tracking --name resource-tracking-backend resource-tracking-backend:v1
+# docker run -p 3000:3000 --net resource-tracking --name resource-tracking-backend resource-tracking-backend:v1

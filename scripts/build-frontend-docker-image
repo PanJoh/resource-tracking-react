@@ -1,24 +1,26 @@
 #!/usr/bin/env bash
 
-PROJECT_ROOT=$(pwd)
+npx zx ./scripts/build-frontend-docker-image.mjs
 
-docker image rm resource-tracking-frontend:v1
+# PROJECT_ROOT=$(pwd)
 
-cd apps/resource-tracking-frontend
-npm run build
+# docker image rm resource-tracking-frontend:v1
 
-cd ../serve-frontend
-npx tsc
+# cd apps/resource-tracking-frontend
+# npm run build
 
-rm -r $PROJECT_ROOT/out >> /dev/null
-mkdir $PROJECT_ROOT/out
-cp dist $PROJECT_ROOT/out/dist -r
-cp package.json $PROJECT_ROOT/out/package.json
-cp ../resource-tracking-frontend/dist $PROJECT_ROOT/out/assets -r
+# cd ../serve-frontend
+# npx tsc
 
-cd $PROJECT_ROOT/out
-npm i --omit=dev --package-lock-only
-npm ci
+# rm -r $PROJECT_ROOT/out >> /dev/null
+# mkdir $PROJECT_ROOT/out
+# cp dist $PROJECT_ROOT/out/dist -r
+# cp package.json $PROJECT_ROOT/out/package.json
+# cp ../resource-tracking-frontend/dist $PROJECT_ROOT/out/assets -r
 
-cp $PROJECT_ROOT/docker/frontend/Dockerfile .
-docker build --tag resource-tracking-frontend:v1 .
+# cd $PROJECT_ROOT/out
+# npm i --omit=dev --package-lock-only
+# npm ci
+
+# cp $PROJECT_ROOT/docker/frontend/Dockerfile .
+# docker build --tag resource-tracking-frontend:v1 .
