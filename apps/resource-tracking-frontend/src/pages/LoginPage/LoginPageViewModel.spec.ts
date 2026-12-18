@@ -53,37 +53,39 @@ describe('Login Page View Model unit tests', () => {
         userServiceMock.signingUp = false;
     });
     
-    test.skip('should not get initialized and call navigate', () => {
-        // let initialized = renderHookResult.result.current.initialized;
+    test('should indicate ui not visible and call navigate', () => {
+        const vmResult = renderHookResult.result;
 
-        // expect(initialized).toBe(false);
+        expect(vmResult.current.showLoadingState).toBe(true);
+        expect(vmResult.current.show).toBe(true);
+        expect(navigateMock).not.toHaveBeenCalled();
 
-        // userServiceMock.isPending = false;
-        // userServiceMock.loggedIn = true;
+        userServiceMock.isPending = false;
+        userServiceMock.loggedIn = true;
 
-        // expect(navigateMock).not.toHaveBeenCalled();
-        // expect(initialized).toBe(false);
+        renderHookResult.rerender({useUserService: useUserServiceMock});
 
-        // renderHookResult.rerender({useUserService: useUserServiceMock});
-
-        // initialized = renderHookResult.result.current.initialized;
-
-        // expect(navigateMock).toHaveBeenCalledWith('/resources');
-        // expect(initialized).toBe(false);
+        expect(vmResult.current.show).toBe(false);
+        expect(navigateMock).toHaveBeenCalledWith('/resources');
     });
 
-    test.skip('should initialize without calling navigate', () => {
-        // userServiceMock.isPending = false;
-        // userServiceMock.loggedIn = false;
-        // renderHookResult.rerender({useUserService: useUserServiceMock});
+    test.skip('should indicate to show the ui without calling navigate', () => {
+        const vmResult = renderHookResult.result;
+        expect(navigateMock).not.toHaveBeenCalled();
 
-        // const { initialized } = renderHookResult.result.current;
+        userServiceMock.isPending = false;
+        userServiceMock.loggedIn = false;
+        renderHookResult.rerender({useUserService: useUserServiceMock});
 
-        // expect(initialized).toBe(true);
-        // expect(navigateMock).not.toHaveBeenCalled();
+        expect(vmResult.current.show).toBe(true);
+        expect(vmResult.current.showLoadingState).toBe(false);
+        expect(navigateMock).not.toHaveBeenCalled();
+
     });
 
-    test.skip('should navigate after loggedin', () => {
+    test('should navigate after loggedin', () => {
+        expect(navigateMock).not.toHaveBeenCalled();
+
         userServiceMock.isPending = false;
         userServiceMock.loggedIn = false;
 
@@ -98,62 +100,49 @@ describe('Login Page View Model unit tests', () => {
         expect(navigateMock).toHaveBeenCalledWith('/resources');
     });
 
-    test.skip('should not validate username input', () => {
-        const validateUserName = renderHookResult.result.current.validateUserName;
+    test('should not validate username input', () => {
+        const vmResult = renderHookResult.result;
 
-        validateUserName();
+        vmResult.current.validateUserName();
 
         renderHookResult.rerender({useUserService: useUserServiceMock});
 
-        const userInputError = renderHookResult.result.current.userInputError;
-
-        expect(userInputError).toBe(true);
+        expect(vmResult.current.userInputError).toBe(true);
     });
 
     test.skip('should not validate password input', () => {
-        const validatePassword = renderHookResult.result.current.validatePassword;
+        const vmResult = renderHookResult.result;
 
-        validatePassword();
+        vmResult.current.validatePassword();
 
         renderHookResult.rerender({useUserService: useUserServiceMock});
 
-        const passwordInputError = renderHookResult.result.current.passwordInputError;
-
-        expect(passwordInputError).toBe(true);
+        expect(vmResult.current.passwordInputError).toBe(true);
     });
 
-    test.skip('should validate inputs and enable loggin in', () => {
-        const onPasswordInputChange = renderHookResult.result.current.onPasswordInputChange;
-        const onUsernameInputChange = renderHookResult.result.current.onUsernameInputChange;
+    test('should validate inputs and enable loggin in', () => {
+        const vmResult = renderHookResult.result;
 
-        onPasswordInputChange('password');
-        onUsernameInputChange('test-user');
-
-        renderHookResult.rerender({useUserService: useUserServiceMock});
-
-        const validatePassword = renderHookResult.result.current.validatePassword;
-        const validateUserName = renderHookResult.result.current.validateUserName;
-
-        validatePassword();
-        validateUserName();
+        vmResult.current.onPasswordInputChange('password');
+        vmResult.current.onUsernameInputChange('test-user');
 
         renderHookResult.rerender({useUserService: useUserServiceMock});
 
-        const userInputError = renderHookResult.result.current.userInputError;
-        const passwordInputError = renderHookResult.result.current.passwordInputError;
-        const loginEnabled = renderHookResult.result.current.loginEnabled;
+        vmResult.current.validatePassword();
+        vmResult.current.validateUserName();
 
-        expect(userInputError).toBe(false);
-        expect(passwordInputError).toBe(false);
-        expect(loginEnabled).toBe(true);
+        renderHookResult.rerender({useUserService: useUserServiceMock});
+
+        expect(vmResult.current.userInputError).toBe(false);
+        expect(vmResult.current.passwordInputError).toBe(false);
+        expect(vmResult.current.loginEnabled).toBe(true);
     });
 
-    test.skip('should call service login with correct credentials', () => {
-        const onPasswordInputChange = renderHookResult.result.current.onPasswordInputChange;
-        const onUsernameInputChange = renderHookResult.result.current.onUsernameInputChange;
+    test('should call service login with correct credentials', () => {
+        const vmResult = renderHookResult.result;
 
-        onPasswordInputChange('password');
-        onUsernameInputChange('test-user');
+        vmResult.current.onPasswordInputChange('password');
+        vmResult.current.onUsernameInputChange('test-user');
 
         renderHookResult.rerender({useUserService: useUserServiceMock});
 
@@ -161,7 +150,7 @@ describe('Login Page View Model unit tests', () => {
 
         expect(loginEnabled).toBe(true);
 
-        renderHookResult.result.current.login();
+        vmResult.current.login();
 
         expect(userServiceMock.login).toHaveBeenCalledWith({username: 'test-user', password: 'password'});
     });

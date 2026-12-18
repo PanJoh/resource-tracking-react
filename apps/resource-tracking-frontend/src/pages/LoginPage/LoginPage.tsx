@@ -12,7 +12,7 @@ function useLoginPageViewModel() {
 export function LoginPage() {
     const vm = useLoginPageViewModel();
 
-    if (vm == null) {
+    if (vm == null || !vm.show) {
         return <></>
     }
 

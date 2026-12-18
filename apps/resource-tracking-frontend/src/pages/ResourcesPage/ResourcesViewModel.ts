@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Container } from "inversify";
 import { ResourceServiceToken, ResourcesServiceToken, ResourcesViewModelToken, type UseResourceService } from "../../view-model-definitions";
 import type { UseResourcesService } from "../../services/resources.service";
-import { useLocalStore } from "../../lib/local-store.ts";
+import { useLocalStore } from "../../lib/local-store/index.ts";
 
 export type ResourcesViewModel = {
     initialized: boolean;

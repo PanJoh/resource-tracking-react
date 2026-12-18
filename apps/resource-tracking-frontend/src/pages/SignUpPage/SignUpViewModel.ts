@@ -3,6 +3,7 @@ import type { Container } from "inversify";
 import { UserServiceToken, type UserService } from "../../view-model-definitions";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
+import { useLocalStore } from "../../lib/local-store/index.ts";
 
 
 export type SignUpViewModel = {
@@ -37,7 +38,7 @@ export const signUpViewModelFactory = (useUserService: () => UserService) => ():
     const [familyName, setFamilyName] = useState('');
     const [displayName, setDisplayName] = useState('');
     const [email, setEmail] = useState('');
-    const [initialized, setInitialized] = useState(false);
+    const [initialized, setInitialized] = useLocalStore(false);
     const initRef = useRef(true);
     
     const { signingUp, signUp: signUpPriv, loggedIn, isPending } = useUserService();
@@ -64,15 +65,13 @@ export const signUpViewModelFactory = (useUserService: () => UserService) => ():
 
         initRef.current = false;
 
-        queueMicrotask(() => {
-            if (loggedIn) {
-                navigate('/');
-                return;
-            }
+        if (loggedIn) {
+            navigate('/');
+            return;
+        }
 
-            setInitialized(true);
-        })
-    }, [isPending, loggedIn, navigate])
+        setInitialized(true);
+    }, [isPending, loggedIn, navigate,setInitialized])
 
     const signUp = useCallback(async () => {
         if (!inputsValid) {

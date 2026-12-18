@@ -4,6 +4,7 @@ import type { ResourceInfo, ResourceValueInfo } from "jotai-state";
 import type { Container } from "inversify";
 import { ResourceServiceToken, ResourceViewModelToken, type UseResourceService } from "../../view-model-definitions";
 import type { UpdateResourceRequest } from "@resource-tracking/dto";
+import { useLocalStore } from "../../lib/local-store";
 
 export type ResourceViewModel = {
     updateResourceValue: (addent: number) => void;
@@ -32,7 +33,7 @@ export function initializeResourceViewModel(container: Container) {
 
 export function useResourceViewModel(useResourceService: UseResourceService): ResourceViewModel {
     const params = useParams();
-    const [initialized, setInitialized] = useState(false);
+    const [initialized, setInitialized] = useLocalStore(false);
     const [showUpdateResourceDialog, setShowUpdateResourceDialog] = useState(false);
     const runInit = useRef(true);
     const subscribed = useRef(false);
@@ -55,17 +56,6 @@ export function useResourceViewModel(useResourceService: UseResourceService): Re
     const onUpdateResourceValue = useCallback((addent: number) => {
         updateResourceValue(addent);
     }, [updateResourceValue]);
-
-    const initialize = useEffectEvent(() => {
-        clearResource();
-
-        if (subscribed.current) {
-            unsubscribeFromResource();
-        }
-        subscribeToResource(resourceId);
-        subscribed.current = true;
-        setInitialized(true);
-    });
 
     const unInitialize = useEffectEvent(() => {
         unsubscribeFromResource();
@@ -96,8 +86,15 @@ export function useResourceViewModel(useResourceService: UseResourceService): Re
 
         runInit.current = false;
 
-        initialize();
-    }, [resourceId, resourceInfo]);
+        clearResource();
+        if (subscribed.current) {
+            unsubscribeFromResource();
+        }
+
+        subscribeToResource(resourceId);
+        subscribed.current = true;
+        setInitialized(true);
+    }, [resourceId, resourceInfo, clearResource, setInitialized, unsubscribeFromResource, subscribeToResource]);
 
 
     useEffect(() => {
