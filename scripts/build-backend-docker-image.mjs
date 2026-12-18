@@ -18,5 +18,3 @@ cd(`${projectRoot}/out`);
 await $`cp ../docker/backend/Dockerfile .`;
 await $`npm i --omit=dev --package-lock-only`;
 await $`docker build -t resource-tracking-backend:v1 .`
-
-console.log('here');
