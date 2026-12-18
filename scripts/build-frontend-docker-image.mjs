@@ -4,7 +4,7 @@ syncProcessCwd(true);
 
 const projectRoot = process.cwd();
 
-await `docker image rm resource-tracking-frontend:v1 || true`;
+await $`docker image rm resource-tracking-frontend:v1 || true`;
 
 cd('apps/resource-tracking-frontend');
 await $`npm run build`;
