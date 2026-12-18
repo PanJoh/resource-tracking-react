@@ -1,5 +1,5 @@
 import { useCallback,  useState } from "react";
-import { Box, Button, FormControl, styled } from "@mui/material";
+import { Box, Button, CircularProgress, FormControl, styled } from "@mui/material";
 import { Edit } from '@mui/icons-material';
 import AppTextField from "../../components/app-custom/AppTextField";
 import { ResourceViewModelToken } from "../../view-model-definitions";
@@ -141,9 +141,16 @@ export default function Resource() {
         return <></>
     }
 
-    const deleted = vm.resourceDeleted || false;
+    const deleted = Boolean(vm.resourceDeleted)
 
-    return !vm.loading &&
+    const spinner = (
+        <Box component="div" sx={{height: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center'}}>
+            <CircularProgress aria-label='loading...' />
+        </Box>
+    );
+    
+
+    const content = (
             <>
                 <CreateResourceDialog 
                     onClose={vm.onUpdateResourceDialogClosed} 
@@ -163,10 +170,10 @@ export default function Resource() {
                         alignItems: 'center'
                     }}>
                     <Box component="div">
-                        <Title>Resource {vm.resourceInfo!.name} <Button onClick={vm.onUpdateResource}><Edit /></Button></Title>
+                        <Title>Resource {vm.resourceInfo?.name} <Button onClick={vm.onUpdateResource}><Edit /></Button></Title>
                         <Box component="div" sx={{padding: 1}}>
                             <Text>
-                                {vm.resourceValueInfo!.value} {vm.resourceInfo!.unit}
+                                {vm.resourceValueInfo?.value} {vm.resourceInfo?.unit}
                             </Text>
                             <Text>
                                 at {formatTimeStamp(vm.resourceValueInfo?.timeStamp)}
@@ -208,4 +215,9 @@ export default function Resource() {
                     {deleted && <ResourcDeletedBanner />}
                 </Box>
             </>
+        );
+
+        return vm.loading ?
+            spinner :
+            content;
 }
