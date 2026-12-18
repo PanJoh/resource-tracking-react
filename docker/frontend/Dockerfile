@@ -8,4 +8,4 @@ COPY ./package.json .
 COPY ./package-lock.json .
 RUN npm i --omit=dev
 
-CMD PORT=5173 node .
+CMD ["node", "."]

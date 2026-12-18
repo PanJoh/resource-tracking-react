@@ -13,7 +13,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U rt_usr_k9mxpq -d resource_tracking']
+      test: ['CMD-SHELL', 'pg_isready -U admin -d resource_tracking']
       interval: 10s
       timeout: 5s
       retries: 5
@@ -56,6 +56,8 @@ services:
 
   frontend:
     image: resource-tracking-frontend:v1
+    environment:
+      - PORT=5173
     ports:
       - 5173:5173
 
