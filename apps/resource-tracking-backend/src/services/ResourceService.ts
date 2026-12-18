@@ -73,10 +73,7 @@ export class ResourceService {
             return;
         }
 
-        this.io.to(`resource:${id}`).emit(`value-change:${id}`, JSON.stringify({
-            value: resource.value,
-            timeStamp: resource.lastValueChangedAt,
-        }));
+        this.notifyClientsResourceValueChanged(resource);
     }
 
     async canUserAccessResource(id: string, user: UserEntity) {
@@ -127,11 +124,29 @@ export class ResourceService {
             throw new ForbiddenHttpResponse(`current user is not allowed to update resource with id (${id})`);
         }
 
-        await this.resourceRepo.update({id}, request);
+        await this.resourceRepo.update({id}, {
+            ...request,
+            lastValueChangedAt: () => 'CURRENT_TIMESTAMP',
+        });
 
-        this.io.to(`resource:${id}`).emit(`value-change:${id}`, request.value);
+        const resource = await this.resourceRepo.findOneBy({
+            id,
+        });
+
+        if (resource == null) {
+            throw new NotFoundHttpResponse(`resource with id (${id}) does not exist`);
+        };
+
+        this.notifyClientsResourceValueChanged(resource);
 
         return new NoContentHttpResponse();
+    }
+    
+    private notifyClientsResourceValueChanged(resource: ResourceEntity) {
+        this.io.to(`resource:${resource.id}`).emit(`value-change:${resource.id}`, JSON.stringify({
+            value: resource.value,
+            timeStamp: resource.lastValueChangedAt,
+        }));
 
     }
 }
