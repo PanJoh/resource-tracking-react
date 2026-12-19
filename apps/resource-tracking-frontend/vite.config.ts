@@ -15,6 +15,7 @@ export default defineConfig({
       'frontend-utils': path.resolve(basePath, './packages/frontend-utils/src/index.ts'),
       'jotai-state': path.resolve(basePath, './packages/jotai-state/src/index.ts'),
       'axios-http-access': path.resolve(basePath, './packages/axios-http-access/src/index.ts'),
+      'event-bus': path.resolve(basePath,  './packages/event-bus/src/index.ts'),
     },
   },
   plugins: [

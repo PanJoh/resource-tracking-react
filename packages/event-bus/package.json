@@ -1,0 +1,15 @@
+{
+  "name": "event-bus",
+  "version": "1.0.0",
+  "description": "",
+  "license": "ISC",
+  "author": "Giannis Pandis (johannespandis@gmail.com)",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "react": "^19.3.1"
+  }
+}

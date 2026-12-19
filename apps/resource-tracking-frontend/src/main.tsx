@@ -19,9 +19,9 @@ import { createHttpAccess } from 'axios-http-access';
 import { AxiosError } from 'axios';
 import { initializeConfirmDeleteResourceDialogViewModel } from './components/resource/ConfirmDeleteResourceDialogVieModel.tsx';
 import { initializeSignUpViewModel } from './pages/SignUpPage/SignUpViewModel.ts';
-//import { loadEnv } from 'vite';
-
-//console.log(await loadEnv('development', process.cwd(), ['VITE_']));
+import { initializeEventBus } from './services/event-bus.ts';
+import { JotaiStoreToken } from './services/service-definitions.ts';
+import { initializeReloadResourcesService } from './services/reload-resources.service.ts';
 
 const container = new Container();
 
@@ -30,6 +30,10 @@ const doRequestService = createHttpAccess(httpClient, err => {
     jotaiStore.set(userAtomFacade.logoutAtom);
   }
 });
+
+const eventBus = initializeEventBus(container);
+
+container.bind(JotaiStoreToken).toConstantValue(jotaiStore);
 
 initializeLoginPageViewModel(container);
 initializeResourceViewModel(container);
@@ -41,7 +45,8 @@ initializeSignUpViewModel(container);
 initializeUserService(container);
 initializeResourceService(container);
 initializeResourcesService(container);
-initialize(jotaiStore, doRequestService);
+initializeReloadResourcesService(container);
+initialize(jotaiStore, doRequestService, eventBus);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

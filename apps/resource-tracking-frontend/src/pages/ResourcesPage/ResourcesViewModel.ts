@@ -4,6 +4,7 @@ import type { Container } from "inversify";
 import { ResourceServiceToken, ResourcesServiceToken, ResourcesViewModelToken, type UseResourceService } from "../../view-model-definitions";
 import type { UseResourcesService } from "../../services/resources.service";
 import { useLocalStore } from "../../lib/local-store/index.ts";
+import { ReloadResourcesServiceToken, type UseReloadResourcesService } from "../../services/reload-resources.service.ts";
 
 export type ResourcesViewModel = {
     initialized: boolean;
@@ -20,18 +21,21 @@ export type ResourcesViewModel = {
 const resourcesViewModelFactory = (
     useResourceService: UseResourceService,
     useResourcesService: UseResourcesService,
+    useReloadResourcesService: UseReloadResourcesService,
 ) =>
-    () => useResourcesViewModel(useResourceService, useResourcesService);
+    () => useResourcesViewModel(useResourceService, useResourcesService, useReloadResourcesService);
 
 export function useResourcesViewModel(
     useResourceService: UseResourceService,
     useResourcesService: UseResourcesService,
+    useReloadResourcesService: UseReloadResourcesService,
 ): ResourcesViewModel {
     const [showCreateResourceView, setShowCreateResourceView] = useState(false);
     const [showConfirmDeleteResourceView, setShowConfirmDeleteResourceView] = useState(false);
     const [ initialized, setInitialized ] = useLocalStore(false);
     const initRef = useRef(true);
     const idForDeleteResourceRef = useRef<string | null>(null);
+    const reloadResourcesService = useReloadResourcesService();
 
     const {
         resources,
@@ -82,10 +86,14 @@ export function useResourcesViewModel(
         }
 
         initRef.current = false;
-
         loadResources();
         setInitialized(true);
-    }, [loadResources, setInitialized]);
+    }, [loadResources, setInitialized, reloadResourcesService]);
+
+    useEffect(() => {
+        reloadResourcesService.start();
+        return () => reloadResourcesService.stop();
+    }, [reloadResourcesService]);
 
     const showLoadingIndicator = !initialized || loading || creatingResource || deletingResource;
 
@@ -109,6 +117,9 @@ export function initializeResourcesViewModel(container: Container) {
         },
         {
             serviceIdentifier: ResourcesServiceToken,
+        },
+        {
+            serviceIdentifier: ReloadResourcesServiceToken,
         }
     ])
 }
