@@ -22,19 +22,20 @@ import { initializeSignUpViewModel } from './pages/SignUpPage/SignUpViewModel.ts
 import { initializeEventBus } from './services/event-bus.ts';
 import { JotaiStoreToken } from './services/service-definitions.ts';
 import { initializeReloadResourcesService } from './services/reload-resources.service.ts';
+import { initailizeUnauthHandler } from './services/unauth-handler.ts';
 
 const container = new Container();
+const eventBus = initializeEventBus(container);
 
 const doRequestService = createHttpAccess(httpClient, err => {
   if (err instanceof AxiosError && err.status == 401) {
-    jotaiStore.set(userAtomFacade.logoutAtom);
+    eventBus.emit('unauth', undefined);
   }
 });
 
-const eventBus = initializeEventBus(container);
-
 container.bind(JotaiStoreToken).toConstantValue(jotaiStore);
 
+initailizeUnauthHandler(jotaiStore, eventBus);
 initializeLoginPageViewModel(container);
 initializeResourceViewModel(container);
 initializeResourcesViewModel(container);
