@@ -44,5 +44,5 @@ export function initializeReloadResourcesService(container: Container) {
         {
             serviceIdentifier: JotaiStoreToken,
         }
-    ])
+    ]).inSingletonScope();
 }

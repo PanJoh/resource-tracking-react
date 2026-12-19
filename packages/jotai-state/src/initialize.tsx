@@ -1,6 +1,6 @@
 import { type Store } from "jotai";
 import { initializeResourceStore } from "./resource";
-import { initializeResourcesStore, resourcesAtomFacade } from "./resources";
+import { initializeResourcesStore } from "./resources";
 import { type DoRequestService } from 'axios-http-access';
 import { type EventBusInterface} from 'event-bus';
 
