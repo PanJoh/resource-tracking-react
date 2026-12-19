@@ -9,6 +9,6 @@ export {
 export {userAtomFacade, type UserState} from './user.js';
 export {resourcesAtomFacade, useResourcesFacade } from './resources.js'
 
-export { initialize } from './initialize.js';
+export { initializeJotaiStore } from './initialize.js';
 
 export const store = createStore();

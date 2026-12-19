@@ -12,7 +12,7 @@ function onResourceDeletedFactory(eventBus: EventBusInterface) {
     return () => eventBus.emit<void>('resource-deleted', undefined);
 }
 
-export function initialize(store: Store, doRequestService: DoRequestService, eventBus: EventBusInterface) {
+export function initializeJotaiStore(store: Store, doRequestService: DoRequestService, eventBus: EventBusInterface) {
     const onResourceCreated = onResourceCreatedFactory(eventBus);
     const onResourceDeleted = onResourceDeletedFactory(eventBus);
 

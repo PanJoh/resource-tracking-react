@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
 import { httpClient, HttpClientProvider } from './http/index.ts'
 import { ThemeProvider } from './theming/ThemeProvider.tsx';
-import { initialize, store as jotaiStore, userAtomFacade } from 'jotai-state';
+import { initializeJotaiStore, store as jotaiStore } from 'jotai-state';
 import { Provider as JotaiProvider } from 'jotai';
 import { Container } from 'inversify';
 import { DiContainerProvider } from '@panjoh/react-inversify-view-models';
@@ -15,27 +15,20 @@ import { initializeCreateResourceDialogViewModel } from './components/resource/C
 import { initializeUserService } from './services/user.service.ts';
 import { initializeResourceService } from './services/resource.service.ts';
 import { initializeResourcesService } from './services/resources.service.ts';
-import { createHttpAccess } from 'axios-http-access';
-import { AxiosError } from 'axios';
 import { initializeConfirmDeleteResourceDialogViewModel } from './components/resource/ConfirmDeleteResourceDialogVieModel.tsx';
 import { initializeSignUpViewModel } from './pages/SignUpPage/SignUpViewModel.ts';
 import { initializeEventBus } from './services/event-bus.ts';
 import { JotaiStoreToken } from './services/service-definitions.ts';
 import { initializeReloadResourcesService } from './services/reload-resources.service.ts';
 import { initailizeUnauthHandler } from './services/unauth-handler.ts';
+import { initializeHttpAccess } from './initializers/initialize-http-access.ts';
 
 const container = new Container();
-const eventBus = initializeEventBus(container);
-
-const doRequestService = createHttpAccess(httpClient, err => {
-  if (err instanceof AxiosError && err.status == 401) {
-    eventBus.emit('unauth', undefined);
-  }
-});
 
 container.bind(JotaiStoreToken).toConstantValue(jotaiStore);
-
-initailizeUnauthHandler(jotaiStore, eventBus);
+const eventBus = initializeEventBus(container);
+const doRequestService = initializeHttpAccess(eventBus); 
+initailizeUnauthHandler(jotaiStore, eventBus);  
 initializeLoginPageViewModel(container);
 initializeResourceViewModel(container);
 initializeResourcesViewModel(container);
@@ -47,7 +40,7 @@ initializeUserService(container);
 initializeResourceService(container);
 initializeResourcesService(container);
 initializeReloadResourcesService(container);
-initialize(jotaiStore, doRequestService, eventBus);
+initializeJotaiStore(jotaiStore, doRequestService, eventBus);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
