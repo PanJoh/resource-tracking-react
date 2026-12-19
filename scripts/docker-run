@@ -23,5 +23,5 @@ cd docker
 if [[ "$detached" == "true" ]]; then 
     docker compose up -d
 else
-    docker cmpose up
+    docker compose up
 fi
