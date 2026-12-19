@@ -1,13 +1,25 @@
 #!/usr/bin/env bash
 
-npx zx ./scripts/deploy-backend-to-docker.mjs
+args=$#
+detached=false
 
-# PROJECT_ROOT=$(pwd)
+for ((i = 1; i <= $args; i+=1))
+do
+    if [ "${!i}" == "-d" ] || [ "${!i}" == "--detached" ]; then
+        detached=true
+    fi
+done
 
-# docker stop resource-tracking-backend
-# docker rm resource-tracking-backend
+PROJECT_ROOT=$(pwd)
 
-# ./scripts/build-backend-docker-image
+docker stop resource-tracking-backend
+docker rm resource-tracking-backend
 
+./scripts/build-backend-docker-image
 
-# docker run -p 3000:3000 --net resource-tracking --name resource-tracking-backend resource-tracking-backend:v1
+if [ "$detached" == "true" ]; then
+    docker run -p 3000:3000 -d --net resource-tracking --name resource-tracking-backend resource-tracking-backend:v1
+else
+    docker run -p 3000:3000 --net resource-tracking --name resource-tracking-backend resource-tracking-backend:v1
+fi
+
