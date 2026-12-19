@@ -5,7 +5,8 @@
             "frontend-utils": ["./packages/frontend-utils/src/index.ts"],
             "saga-socket-io": ["./packages/saga-socket-io/src/index.ts"],
             "jotai-state": ["./packages/jotai-state/src/index.ts"],
-            "axios-http-access": ["./packages/axios-http-access/src/index.ts"]
+            "axios-http-access": ["./packages/axios-http-access/src/index.ts"],
+            "event-bus": ["./packages/event-bus/src/index.ts"],
         }
     }
 }
