@@ -2,7 +2,7 @@ import { useViewModel } from "@panjoh/react-inversify-view-models";
 import { 
     type ConfirmDeletecResourceDialogProps,
     ConfirmDeleteResourceDialogViewModelToken
-} from "./ConfirmDeleteResourceDialogVieModel";
+} from "../../view-model-definitions";
 import { Box, Button, Dialog } from "@mui/material";
 import { red } from "@mui/material/colors";
 

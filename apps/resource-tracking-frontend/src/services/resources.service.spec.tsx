@@ -2,7 +2,8 @@ import { vi, describe, test, beforeEach, afterEach, expect } from 'vitest';
 import { atom, createStore, Provider } from 'jotai';
 import { type GetResourceResponse, type ResourcesPayload } from '@resource-tracking/dto';
 import { renderHook, type RenderHookResult } from '@testing-library/react';
-import { type ResourcesService, resourcesServiceFactory } from './resources.service';
+import { resourcesServiceFactory } from './resources.service';
+import { type ResourcesService } from './service-definitions';
 import type { ReactNode } from 'react';
 import type { resourcesAtomFacade } from 'jotai-state';
 

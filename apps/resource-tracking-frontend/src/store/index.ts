@@ -11,7 +11,7 @@ import { httpClient } from '../http';
 import { resourceSlice } from './resource-slice';
 import { resourcesSlice } from './resources-slice';
 import { createResourcesSaga } from './resources-saga';
-import { store as jotaiStore } from 'jotai-state';
+import { jotaiStore } from 'jotai-state';
 
 const resourceSaga = createResourceSaga(httpClient, jotaiStore);
 const resourcesSaga = createResourcesSaga(httpClient);

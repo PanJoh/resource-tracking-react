@@ -1,8 +1,8 @@
 import { renderHook, type RenderHookResult } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import type { LoginPageViewModel } from './LoginPageViewModel';
+import type { LoginPageViewModel } from '../../view-model-definitions';
 import useLoginPageViewModel from './LoginPageViewModel';
-import type { UserService } from '../../view-model-definitions';
+import type { UserService } from '../../services/service-definitions';
 
 const navigateMock = vi.hoisted(() => vi.fn());
 

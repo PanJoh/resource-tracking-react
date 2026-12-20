@@ -1,17 +1,9 @@
 import { useAtom, useAtomValue } from "jotai";
-import type { ResourcePayload } from "../store/resource-slice"
 import { resourcesAtomFacade } from "jotai-state";
 import { useCallback } from "react";
 import type { Container, ServiceIdentifier } from "inversify";
-import { ResourcesServiceToken } from "../view-model-definitions";
+import { ResourcesServiceToken, type ResourcesService } from "./service-definitions";
 
-export type ResourcesService = {
-    resources: ResourcePayload[],
-    loading: boolean;
-    loadResources: () => void;
-};
-
-export type UseResourcesService = () => ResourcesService;
 
 export const resourcesAtomsToken = Symbol('resources-atoms-token') as ServiceIdentifier<typeof resourcesAtomFacade>;
 
@@ -34,7 +26,7 @@ export function useResourcesService(resourcesAtoms: typeof resourcesAtomFacade):
     }
 }
 
-export function initializeResourcesService(container: Container) {
+export function addResourcesServiceToContainer(container: Container) {
     container.bind(resourcesAtomsToken).toConstantValue(resourcesAtomFacade);
     container.bind(ResourcesServiceToken).toResolvedValue(resourcesServiceFactory, [
         {

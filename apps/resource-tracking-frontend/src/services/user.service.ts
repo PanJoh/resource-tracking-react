@@ -1,7 +1,7 @@
 import type { Container, ServiceIdentifier } from "inversify";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { userAtomFacade } from "jotai-state";
-import { UserServiceToken, type UserService } from "../view-model-definitions";
+import { UserServiceToken, type UserService } from "./service-definitions";
 import { useCallback } from "react";
 import type { SignUpRequest } from "@resource-tracking/dto";
 
@@ -45,7 +45,7 @@ export const useUserService = (userAtoms: typeof userAtomFacade): UserService =>
     };
 };
 
-export function initializeUserService(container: Container) {
+export function addUserServiceToContainer(container: Container) {
     container.bind(UserAtomsTocken).toConstantValue(userAtomFacade);
     container.bind(UserServiceToken).toResolvedValue(userServiceFactory, [
         {

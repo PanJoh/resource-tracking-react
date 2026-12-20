@@ -1,22 +1,11 @@
-import type { CreateResourceRequest, ResourcesPayload } from "@resource-tracking/dto";
+import type { CreateResourceRequest } from "@resource-tracking/dto";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Container } from "inversify";
-import { ResourceServiceToken, ResourcesServiceToken, ResourcesViewModelToken, type UseResourceService } from "../../view-model-definitions";
-import type { UseResourcesService } from "../../services/resources.service";
+import { ResourcesViewModelToken, type ResourcesViewModel} from "../../view-model-definitions";
+import { ResourcesServiceToken, ResourceServiceToken, type UseResourceService } from "../../services/service-definitions.ts";
+import type { UseResourcesService } from "../../services/service-definitions.ts";
 import { useLocalStore } from "../../lib/local-store/index.ts";
-import { ReloadResourcesServiceToken, type UseReloadResourcesService } from "../../services/reload-resources.service.ts";
-
-export type ResourcesViewModel = {
-    initialized: boolean;
-    resources: ResourcesPayload;
-    showCreateResourceView: boolean;
-    showConfirmDeleteResourceView: boolean;
-    showLoadingIndicator: boolean;
-    onCreateResource: () => void;
-    onDeleteResource: (id: string) => void;
-    onCreateResourceViewFinished: (resource?: CreateResourceRequest) => void;
-    onConfirmDeleteResourceViewFinished: (decision: 'cancel' | 'confirm') => void;
-}
+import { ReloadResourcesServiceToken, type UseReloadResourcesService } from "../../services/service-definitions";
 
 const resourcesViewModelFactory = (
     useResourceService: UseResourceService,

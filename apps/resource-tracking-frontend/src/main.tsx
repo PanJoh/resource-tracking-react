@@ -3,32 +3,18 @@ import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
 import { httpClient, HttpClientProvider } from './http/index.ts'
 import { ThemeProvider } from './theming/ThemeProvider.tsx';
-import { initializeJotaiStore, store as jotaiStore } from 'jotai-state';
+import { jotaiStore } from 'jotai-state';
 import { Provider as JotaiProvider } from 'jotai';
-import { Container } from 'inversify';
+import { container, initialize } from './initialization';
 import { DiContainerProvider } from '@panjoh/react-inversify-view-models';
 import { initializeLoginPageViewModel } from './pages/LoginPage/LoginPageViewModel.ts';
 import { initializeResourceViewModel } from './pages/ResourcePage/ResourceViewModel.ts';
 import { initializeResourcesViewModel } from './pages/ResourcesPage/ResourcesViewModel.ts';
 import { initializeAppViewModel } from './components/app/AppViewModel.ts';
 import { initializeCreateResourceDialogViewModel } from './components/resource/CreateResourceDialogViewModel.ts';
-import { initializeUserService } from './services/user.service.ts';
-import { initializeResourceService } from './services/resource.service.ts';
-import { initializeResourcesService } from './services/resources.service.ts';
 import { initializeConfirmDeleteResourceDialogViewModel } from './components/resource/ConfirmDeleteResourceDialogVieModel.tsx';
 import { initializeSignUpViewModel } from './pages/SignUpPage/SignUpViewModel.ts';
-import { initializeEventBus } from './services/event-bus.ts';
-import { JotaiStoreToken } from './services/service-definitions.ts';
-import { initializeReloadResourcesService } from './services/reload-resources.service.ts';
-import { initailizeUnauthHandler } from './services/unauth-handler.ts';
-import { initializeHttpAccess } from './initializers/initialize-http-access.ts';
 
-const container = new Container();
-
-container.bind(JotaiStoreToken).toConstantValue(jotaiStore);
-const eventBus = initializeEventBus(container);
-const doRequestService = initializeHttpAccess(eventBus); 
-initailizeUnauthHandler(jotaiStore, eventBus);  
 initializeLoginPageViewModel(container);
 initializeResourceViewModel(container);
 initializeResourcesViewModel(container);
@@ -36,11 +22,8 @@ initializeAppViewModel(container);
 initializeCreateResourceDialogViewModel(container);
 initializeConfirmDeleteResourceDialogViewModel(container);
 initializeSignUpViewModel(container);
-initializeUserService(container);
-initializeResourceService(container);
-initializeResourcesService(container);
-initializeReloadResourcesService(container);
-initializeJotaiStore(jotaiStore, doRequestService, eventBus);
+
+initialize();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

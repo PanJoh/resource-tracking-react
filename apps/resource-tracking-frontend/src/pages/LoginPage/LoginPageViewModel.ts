@@ -1,23 +1,8 @@
 import { useNavigate } from "react-router";
 import { useCallback, useEffect, useState } from "react";
-import { LoginPageViewModelToken, UserServiceToken, type UseUserService} from "../../view-model-definitions";
+import { LoginPageViewModelToken, type LoginPageViewModel} from "../../view-model-definitions";
+import { UserServiceToken, type UseUserService } from '../../services/service-definitions';
 import type { Container } from "inversify";
-
-export type LoginPageViewModel = {
-    onUsernameInputChange: (value: string) => void;
-    onPasswordInputChange: (value: string) => void;
-    validateUserName: () => void;
-    validatePassword: () => void;
-    login: () => void;
-    showLoadingState: boolean;
-    show: boolean;
-    username: string;
-    password: string;
-    userInputError: boolean;
-    passwordInputError: boolean;
-    loginEnabled: boolean;
-}
-
 
 export const createLoginPageViewModel = (userService: UseUserService) => () => useLoginPageViewModel(userService); 
 

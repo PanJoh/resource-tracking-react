@@ -1,5 +1,5 @@
 import { useViewModel } from "@panjoh/react-inversify-view-models";
-import { SignUpViewModelToken } from "./SignUpViewModel";
+import { SignUpViewModelToken } from "../../view-model-definitions";
 import { Box, Button, CircularProgress, FormControl, InputLabel, OutlinedInput } from "@mui/material";
 import { useId } from "react";
 

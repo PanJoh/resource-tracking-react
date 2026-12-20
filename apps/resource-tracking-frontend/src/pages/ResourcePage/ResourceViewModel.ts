@@ -1,24 +1,10 @@
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import { useParams } from "react-router";
-import type { ResourceInfo, ResourceValueInfo } from "jotai-state";
 import type { Container } from "inversify";
-import { ResourceServiceToken, ResourceViewModelToken, type UseResourceService } from "../../view-model-definitions";
+import { ResourceViewModelToken, type ResourceViewModel} from "../../view-model-definitions";
+import { ResourceServiceToken, type UseResourceService } from "../../services/service-definitions";
 import type { UpdateResourceRequest } from "@resource-tracking/dto";
 import { useLocalStore } from "../../lib/local-store";
-
-export type ResourceViewModel = {
-    updateResourceValue: (addent: number) => void;
-    resourceValueInfo: ResourceValueInfo | null;
-    onUpdateResourceDialogClosed: (resource?: UpdateResourceRequest) => void;
-    onUpdateResource: () => void;
-    resourceInfo: ResourceInfo | null;
-    resourceDeleted: boolean | null;
-    showUpdateResourceDialog: boolean;
-    loading: boolean;
-    updateResourceInitialValues: UpdateResourceRequest;
-}
-
-export type useResourceViewModelHook = () => ResourceViewModel;
 
 const resourceViewModelFactory = (useResourceService: UseResourceService) => 
     () => useResourceViewModel(useResourceService);
