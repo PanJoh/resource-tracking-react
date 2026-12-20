@@ -1,19 +1,10 @@
-import { createHookServiceIdentifier } from "@panjoh/react-inversify-view-models";
 import type { EventBusInterface } from "event-bus";
 import type { Container } from "inversify";
 import type { Store } from "jotai";
 import { resourcesAtomFacade } from "jotai-state";
-import { EventBusToken } from "./event-bus";
-import { JotaiStoreToken } from "./service-definitions";
+import { EventBusToken } from "./service-definitions";
+import { JotaiStoreToken, ReloadResourcesServiceToken } from "./service-definitions";
 
-export type ReloadResourcesService = {
-    start(): void;
-    stop(): void;
-}
-
-export type UseReloadResourcesService = () => ReloadResourcesService;
-
-export const ReloadResourcesServiceToken = createHookServiceIdentifier<[], ReloadResourcesService>('reload-resources-service-token');
 
 export const reloadResourcesServiceFactory = (eventBus: EventBusInterface, store: Store) => {
     const eventHandler = () => {
@@ -36,7 +27,7 @@ export const reloadResourcesServiceFactory = (eventBus: EventBusInterface, store
     });
 }
 
-export function initializeReloadResourcesService(container: Container) {
+export function addReloadResourcesServiceToContainer(container: Container) {
     container.bind(ReloadResourcesServiceToken).toResolvedValue(reloadResourcesServiceFactory, [
         {
             serviceIdentifier: EventBusToken,

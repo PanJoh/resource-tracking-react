@@ -1,16 +1,7 @@
-import { createHookServiceIdentifier } from "@panjoh/react-inversify-view-models";
 import { Container } from "inversify";
 import { useCallback } from "react";
+import { ConfirmDeleteResourceDialogViewModelToken, type ConfirmDeletecResourceDialogProps, type ConfirmDeleteResourceDialogViewModel } from "../../view-model-definitions";
 
-export type ConfirmDeletecResourceDialogProps = {
-    open: boolean;
-    onClose: (decision: 'confirm' | 'cancel') => void;
-}
-
-export type ConfirmDeleteResourceDialogViewModel = {
-    onConfirm: () => void;
-    onCancel: () => void;
-}
 
 export function useConfirmDeleteResourceDialogViewModel(
     {onClose}: ConfirmDeletecResourceDialogProps,
@@ -28,11 +19,6 @@ export function useConfirmDeleteResourceDialogViewModel(
         onCancel,
     };
 }
-
-export const ConfirmDeleteResourceDialogViewModelToken = createHookServiceIdentifier<
-    [ConfirmDeletecResourceDialogProps],
-    ConfirmDeleteResourceDialogViewModel
->('confirm-delete resource view model')
 
 export function initializeConfirmDeleteResourceDialogViewModel(container: Container) {
     container.bind(ConfirmDeleteResourceDialogViewModelToken).toConstantValue(useConfirmDeleteResourceDialogViewModel);

@@ -2,7 +2,7 @@ import { Box, Button, Dialog, DialogTitle, FormControl, InputLabel, OutlinedInpu
 import { useViewModel } from "@panjoh/react-inversify-view-models";
 import { useId } from "react";
 import { CreateResourceDialogViewModelToken } from "../../view-model-definitions";
-import type { CreateResourceDialogProps } from "./CreateResourceDialogViewModel";
+import type { CreateResourceDialogProps } from "../../view-model-definitions";
 
 
 function useCreateResourceDialogViewModel(props: CreateResourceDialogProps) {

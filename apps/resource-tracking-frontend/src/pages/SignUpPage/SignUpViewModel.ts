@@ -1,33 +1,9 @@
-import { createHookServiceIdentifier } from "@panjoh/react-inversify-view-models";
 import type { Container } from "inversify";
-import { UserServiceToken, type UserService } from "../../view-model-definitions";
+import { UserServiceToken, type UserService } from "../../services/service-definitions.ts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { useLocalStore } from "../../lib/local-store/index.ts";
-
-
-export type SignUpViewModel = {
-    username: string;
-    password: string;
-    repeatedPassword: string;
-    firstName: string;
-    familyName: string;
-    displayName: string;
-    email: string;
-    inputsValid: boolean;
-    signingUp: boolean;
-    initialized: boolean;
-    setUsername: (value: string) => void;
-    setPassword: (value: string) => void;
-    setRepeatedPassword: (value: string) => void;
-    setFirstName: (value: string) => void;
-    setFamilyName: (value: string) => void;
-    setDisplayName: (value: string) => void;
-    setEmail: (value: string) => void; 
-    signUp: () => Promise<void>;
-}
-
-export const SignUpViewModelToken = createHookServiceIdentifier<[], SignUpViewModel>('sign-up-vm-token');
+import { SignUpViewModelToken, type SignUpViewModel } from "../../view-model-definitions/index.ts";
 
 export const signUpViewModelFactory = (useUserService: () => UserService) => (): SignUpViewModel => {
     const navigate = useNavigate();

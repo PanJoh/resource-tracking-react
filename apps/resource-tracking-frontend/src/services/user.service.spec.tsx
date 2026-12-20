@@ -2,7 +2,7 @@ import { vi, describe, test, afterEach, beforeEach, expect,  } from 'vitest';
 import { renderHook, type RenderHookResult } from '@testing-library/react';
 import { userServiceFactory } from './user.service';
 import { type Store as JotaiStore, atom, createStore, Provider } from 'jotai'; 
-import type { UserService } from '../view-model-definitions';
+import type { UserService } from './service-definitions';
 import type { ReactNode } from 'react';
 import type { userAtomFacade } from 'jotai-state';
 

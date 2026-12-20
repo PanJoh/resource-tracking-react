@@ -1,15 +1,7 @@
 import type { Container } from "inversify";
 import { useCallback, useState } from "react";
-import { AppViewModelToken, UserServiceToken, type UseUserService } from "../../view-model-definitions";
-
-export type AppViewModel = {
-    loggedIn: boolean;
-    mobileOpen: boolean;
-    handleDrawerClose: () => void;
-    handleDrawerTransitionEnd: () => void;
-    handleDrawerToggle: () => void;
-    logout: () => void;
-}
+import { AppViewModelToken, type AppViewModel} from "../../view-model-definitions";
+import { UserServiceToken, type UseUserService } from '../../services/service-definitions';
 
 const appViewModelFactory = (useUserService: UseUserService) => () => useAppViewModel(useUserService);
 

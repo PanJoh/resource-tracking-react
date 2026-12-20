@@ -1,28 +1,7 @@
 import type { CreateResourceRequest } from "@resource-tracking/dto";
 import type { Container } from "inversify";
 import { useCallback, useEffect, useEffectEvent, useState } from "react";
-import { CreateResourceDialogViewModelToken } from "../../view-model-definitions";
-
-export type CreateResourceDialogProps = {
-    open: boolean;
-    onClose: (resource?: CreateResourceRequest) => void;
-    forUpdate?: boolean;
-    clearOnClose?: boolean;
-    initialValues?: CreateResourceRequest;
-}
-
-export type CreateResourceDialogViewModel = {
-    onNameChange: (name: string) => void;
-    onUnitChange: (unit: string) => void;
-    onValueChange: (value: string) => void;
-    onValueEditDone: () => void;
-    onCreateResource:() => void;
-    abort: () => void;
-    canCreateResource: boolean;
-    name: string;
-    unit: string;
-    value: string;
-}
+import { CreateResourceDialogViewModelToken, type CreateResourceDialogProps } from "../../view-model-definitions";
 
 function validateValues(name: string, unit: string, value: string) {
     return Boolean(name && unit && !isNaN(+value));

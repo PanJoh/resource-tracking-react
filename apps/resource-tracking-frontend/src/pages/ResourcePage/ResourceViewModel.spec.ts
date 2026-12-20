@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { type ResourceService } from '../../services/resource.service';
+import { type ResourceService } from '../../services/service-definitions';
 import type { ResourceInfo, ResourceValueInfo } from 'jotai-state';
-import { useResourceViewModel, type ResourceViewModel } from './ResourceViewModel';
+import { useResourceViewModel } from './ResourceViewModel';
 import { renderHook, type RenderHookResult } from '@testing-library/react';
+import type { ResourceViewModel } from '../../view-model-definitions';
 
 const paramsMock = vi.hoisted(() => ({id: '12345'}));
 

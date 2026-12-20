@@ -1,6 +1,7 @@
 import { vi, describe, test, beforeEach, afterEach, expect} from 'vitest';
-import { useAppViewModel, type AppViewModel } from './AppViewModel';
+import { useAppViewModel } from './AppViewModel';
 import { renderHook, type RenderHookResult } from '@testing-library/react';
+import type { AppViewModel } from '../../view-model-definitions';
 
 
 const logoutMock = vi.fn();

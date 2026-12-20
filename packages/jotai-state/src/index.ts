@@ -11,4 +11,4 @@ export {resourcesAtomFacade, useResourcesFacade } from './resources.js'
 
 export { initializeJotaiStore } from './initialize.js';
 
-export const store = createStore();
+export const jotaiStore = createStore();

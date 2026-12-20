@@ -1,9 +1,8 @@
-import { createEventBus, type EventBusInterface } from "event-bus";
-import type { Container, ServiceIdentifier } from "inversify";
+import { createEventBus } from "event-bus";
+import type { Container } from "inversify";
+import { EventBusToken } from "./service-definitions";
 
-export const EventBusToken = Symbol('event-bus-token') as ServiceIdentifier<EventBusInterface>;
-
-export function initializeEventBus(container: Container) {
+export function addEventBusToContainer(container: Container) {
     const eventBus = createEventBus();
 
     container.bind(EventBusToken).toConstantValue(eventBus);
