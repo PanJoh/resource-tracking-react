@@ -47,4 +47,30 @@ describe('app view model unit tests', () => {
 
         expect(loggedIn).toBe(true);
     });
+
+    test('should handle correctly', () => {
+        const vmResult = appViewModelRenderResult.result;
+
+        vmResult.current.handleDrawerClose();
+
+        appViewModelRenderResult.rerender();
+
+        expect(vmResult.current.mobileOpen).toBe(false);
+
+        vmResult.current.handleDrawerToggle();
+
+        appViewModelRenderResult.rerender();
+
+        expect(vmResult.current.mobileOpen).toBe(false);
+
+        vmResult.current.handleDrawerTransitionEnd();
+
+        appViewModelRenderResult.rerender();
+
+        vmResult.current.handleDrawerToggle();
+
+        appViewModelRenderResult.rerender();
+
+        expect(vmResult.current.mobileOpen).toBe(true);
+    });
 });
