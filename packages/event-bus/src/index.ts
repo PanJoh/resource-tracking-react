@@ -1,16 +1,19 @@
 import { useCallback, useRef, useSyncExternalStore } from "react";
 
 export type EventBusInterface = {
-    on: <T>(event: string, handler: (data: T) => void) => void;
-    off: <T>(event: string, handler: (data: T) => void) => void;
-    emit: <T>(event: string, data: T) => void;
+    on: <T>(event: string, handler: ((data: T) => void) | (() => void)) => void;
+    off: <T>(event: string, handler: ((data: T) => void) | (() => void)) => void;
+    emit: <T>(event: string, data?: T) => void;
 }
 
 type EventBus = EventBusInterface & {
     eventMap: Map<string, Set<(data: unknown) => void>>
 }
 
-function onEvent<T>(this: EventBus, event: string, handler: (data: T) => void) {
+function onEvent(this: EventBus, event: string, handler: () => void): void;
+function onEvent<T>(this: EventBus, event: string, handler: (data: T) => void): void;
+function onEvent<T>(this: EventBus, event: string, handler: (data?: T) => void) 
+{
     let listeners = this.eventMap.get(event);
     if (listeners == null) {
         listeners = new Set();
@@ -20,7 +23,9 @@ function onEvent<T>(this: EventBus, event: string, handler: (data: T) => void) {
     listeners.add(handler as unknown as (data: unknown) => void);
 }
 
-function offEvent<T>(this: EventBus, event: string, handler: (data: T) => void) {
+function offEvent(this: EventBus, event: string, handler: () => void): void;
+function offEvent<T>(this: EventBus, event: string, handler: (data: T) => void): void;
+function offEvent<T>(this: EventBus, event: string, handler: (data?: T) => void) {
     let listeners = this.eventMap.get(event);
     if (listeners == null) {
         return;
@@ -29,7 +34,7 @@ function offEvent<T>(this: EventBus, event: string, handler: (data: T) => void) 
     listeners.delete(handler as unknown as (data: unknown) => void);
 }
 
-function emitEvent<T>(this: EventBus, event: string, data: T) {
+function emitEvent<T>(this: EventBus, event: string, data?: T) {
     let listeners = this.eventMap.get(event);
     if (listeners == null) {
         return;

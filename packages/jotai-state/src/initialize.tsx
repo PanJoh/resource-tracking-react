@@ -5,11 +5,11 @@ import { type DoRequestService } from 'axios-http-access';
 import { type EventBusInterface} from 'event-bus';
 
 function onResourceCreatedFactory(eventBus: EventBusInterface) {
-    return () => eventBus.emit<void>('resource-created', undefined);
+    return () => eventBus.emit('resource-created');
 }
 
 function onResourceDeletedFactory(eventBus: EventBusInterface) {
-    return () => eventBus.emit<void>('resource-deleted', undefined);
+    return () => eventBus.emit('resource-deleted');
 }
 
 export function initializeJotaiStore(store: Store, doRequestService: DoRequestService, eventBus: EventBusInterface) {

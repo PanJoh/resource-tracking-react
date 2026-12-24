@@ -50,11 +50,11 @@ describe(`reload resources service unit tests`, () => {
     });
 
     test('should not react to events', () => {
-        eventBus.emit('resource-created', undefined);
+        eventBus.emit('resource-created');
 
         expect(loadResourcesAtomSetterMock).not.toHaveBeenCalled();
 
-        eventBus.emit('resource-deleted', undefined);
+        eventBus.emit('resource-deleted');
 
         expect(loadResourcesAtomSetterMock).not.toHaveBeenCalled();
     });
@@ -62,11 +62,11 @@ describe(`reload resources service unit tests`, () => {
     test('should react to events', () => {
         service.start();
 
-        eventBus.emit('resource-created', undefined);
+        eventBus.emit('resource-created');
         expect(loadResourcesAtomSetterMock).toHaveBeenCalled();
 
         loadResourcesAtomSetterMock.mockClear();
-        eventBus.emit('resource-deleted', undefined);
+        eventBus.emit('resource-deleted');
         expect(loadResourcesAtomSetterMock).toHaveBeenCalled();
 
         service.stop();
