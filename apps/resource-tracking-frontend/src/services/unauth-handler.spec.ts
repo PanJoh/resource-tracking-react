@@ -1,6 +1,6 @@
 import { createEventBus, type EventBusInterface } from 'event-bus';
 import { atom, createStore } from 'jotai';
-import { vi, describe, test, expect, beforeEach, afterAll, afterEach } from 'vitest';
+import { vi, describe, test, expect, beforeEach, afterEach } from 'vitest';
 import { unauthHandlerInitialization } from './unauth-handler';
 
 const logoutAtomSetterMock = vi.hoisted(() => vi.fn());
