@@ -31,7 +31,7 @@ function offEvent<T>(this: EventBus, event: string, handler: (data?: T) => void)
         return;
     }
 
-    listeners.delete(handler as unknown as (data: unknown) => void);
+    listeners.delete(handler as (data?: unknown) => void);
 }
 
 function emitEvent<T>(this: EventBus, event: string, data?: T) {
