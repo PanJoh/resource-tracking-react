@@ -8,7 +8,7 @@ import { EventBusToken } from '../services/service-definitions';
 
 const httpAccessFactory = (eventBus: EventBusInterface) => createHttpAccess(httpClient, err => {
     if (err instanceof AxiosError && err.status === 401) {
-        eventBus.emit('unauth', undefined);
+        eventBus.emit('unauth');
     }
 });
 

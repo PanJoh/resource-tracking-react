@@ -1,8 +1,8 @@
 import { useCallback, useRef, useSyncExternalStore } from "react";
 
 export type EventBusInterface = {
-    on: <T>(event: string, handler: ((data: T) => void) | (() => void)) => void;
-    off: <T>(event: string, handler: ((data: T) => void) | (() => void)) => void;
+    on: <T>(event: string, handler: (data?: T) => void) => void;
+    off: <T>(event: string, handler: (data?: T) => void) => void;
     emit: <T>(event: string, data?: T) => void;
 }
 
@@ -10,8 +10,6 @@ type EventBus = EventBusInterface & {
     eventMap: Map<string, Set<(data: unknown) => void>>
 }
 
-function onEvent(this: EventBus, event: string, handler: () => void): void;
-function onEvent<T>(this: EventBus, event: string, handler: (data: T) => void): void;
 function onEvent<T>(this: EventBus, event: string, handler: (data?: T) => void) 
 {
     let listeners = this.eventMap.get(event);
@@ -23,8 +21,6 @@ function onEvent<T>(this: EventBus, event: string, handler: (data?: T) => void)
     listeners.add(handler as (data?: unknown) => void);
 }
 
-function offEvent(this: EventBus, event: string, handler: () => void): void;
-function offEvent<T>(this: EventBus, event: string, handler: (data: T) => void): void;
 function offEvent<T>(this: EventBus, event: string, handler: (data?: T) => void) {
     let listeners = this.eventMap.get(event);
     if (listeners == null) {
@@ -61,8 +57,8 @@ export function useEventBusForEvent<T>(eventBus: EventBusInterface, event: strin
 
 
     const subscribe = useCallback((subscriber: () => void) => {
-        const handler = (value: T) => {
-            valueRef.current = value;
+        const handler = (value?: T) => {
+            valueRef.current = value ?? null;
             subscriber();
         };
         eventBus.on(event, handler);
