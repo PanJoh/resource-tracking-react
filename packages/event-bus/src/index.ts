@@ -20,7 +20,7 @@ function onEvent<T>(this: EventBus, event: string, handler: (data?: T) => void)
         this.eventMap.set(event, listeners);
     }
 
-    listeners.add(handler as unknown as (data: unknown) => void);
+    listeners.add(handler as (data?: unknown) => void);
 }
 
 function offEvent(this: EventBus, event: string, handler: () => void): void;
