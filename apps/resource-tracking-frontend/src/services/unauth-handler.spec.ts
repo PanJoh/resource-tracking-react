@@ -2,14 +2,14 @@ import { createEventBus, type EventBusInterface } from 'event-bus';
 import { atom, createStore } from 'jotai';
 import { vi, describe, test, expect, beforeEach, afterEach } from 'vitest';
 import { unauthHandlerInitialization } from './unauth-handler';
-import { userAtomFacade } from 'jotai-state';
+import { userAtomFacade, type UserAtoms } from 'jotai-state';
 
 const logoutAtomSetterMock = vi.fn();
 
 const userAtomsMock = {
     ...userAtomFacade,
     logoutAtom: atom(null, logoutAtomSetterMock),
-} as typeof userAtomFacade;
+} as UserAtoms;
 
 const store = createStore();
 

@@ -2,7 +2,7 @@ import { atom, createStore } from 'jotai';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { reloadResourcesServiceFactory } from './reload-resources.service';
 import { createEventBus } from 'event-bus';
-import { resourcesAtomFacade } from 'jotai-state';
+import { resourcesAtomFacade, type ResourcesAtoms } from 'jotai-state';
 import type { ReloadResourcesService } from './service-definitions';
 
 const loadResourcesAtomSetterMock = vi.fn();
@@ -10,7 +10,7 @@ const loadResourcesAtomSetterMock = vi.fn();
 const resourcesAtomFacadeMock = {
     ...resourcesAtomFacade,
     loadResourcesAtom: atom(null, loadResourcesAtomSetterMock),
-} as typeof resourcesAtomFacade;
+} as ResourcesAtoms;
 
 const testStore = createStore();
 const eventBus = createEventBus();

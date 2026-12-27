@@ -1,14 +1,14 @@
 import type { EventBusInterface } from "event-bus";
 import type { Container } from "inversify";
 import type { Store } from "jotai";
-import { type userAtomFacade } from "jotai-state";
+import { type UserAtoms } from "jotai-state";
 import { INITIALIZE_TOKEN } from "../initialization/initialize-definitions";
 import { EventBusToken, JotaiStoreToken, UserAtomsToken } from "./service-definitions";
 
 export const unauthHandlerInitialization = (
     eventBus: EventBusInterface,
     store: Store,
-    userAtoms: typeof userAtomFacade) => () => {
+    userAtoms: UserAtoms) => () => {
     eventBus.on('unauth', () => {
         store.set(userAtoms.logoutAtom);
     });

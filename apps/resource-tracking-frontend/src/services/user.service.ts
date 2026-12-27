@@ -1,14 +1,14 @@
 import type { Container } from "inversify";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
-import { type userAtomFacade } from "jotai-state";
+import { type UserAtoms } from "jotai-state";
 import { UserServiceToken, type UserService, UserAtomsToken } from "./service-definitions";
 import { useCallback } from "react";
 import type { SignUpRequest } from "@resource-tracking/dto";
 
-export const userServiceFactory = (userAtoms: typeof userAtomFacade) =>
+export const userServiceFactory = (userAtoms: UserAtoms) =>
     () => useUserService(userAtoms);
 
-export const useUserService = (userAtoms: typeof userAtomFacade): UserService => {
+export const useUserService = (userAtoms: UserAtoms): UserService => {
     const loggedInOrPending = useAtomValue(userAtoms.loggedInAtom);
     const [, loginAsync] = useAtom(userAtoms.loginAtom);
     const [, logout] = useAtom(userAtoms.logoutAtom);

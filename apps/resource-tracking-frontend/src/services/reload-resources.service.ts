@@ -1,7 +1,7 @@
 import type { EventBusInterface } from "event-bus";
 import type { Container } from "inversify";
 import type { Store } from "jotai";
-import { type resourcesAtomFacade } from "jotai-state";
+import { type ResourcesAtoms } from "jotai-state";
 import { EventBusToken, ResourcesAtomsToken } from "./service-definitions";
 import { JotaiStoreToken, ReloadResourcesServiceToken } from "./service-definitions";
 
@@ -9,7 +9,7 @@ import { JotaiStoreToken, ReloadResourcesServiceToken } from "./service-definiti
 export const reloadResourcesServiceFactory = (
     eventBus: EventBusInterface,
     store: Store,
-    resourcesAtoms: typeof resourcesAtomFacade) => {
+    resourcesAtoms: ResourcesAtoms) => {
     const eventHandler = () => {
         store.set(resourcesAtoms.loadResourcesAtom);
     }

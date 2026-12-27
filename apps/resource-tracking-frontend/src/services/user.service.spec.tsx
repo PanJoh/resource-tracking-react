@@ -4,7 +4,7 @@ import { userServiceFactory } from './user.service';
 import { type Store as JotaiStore, atom, createStore, Provider } from 'jotai'; 
 import type { UserService } from './service-definitions';
 import type { ReactNode } from 'react';
-import type { userAtomFacade } from 'jotai-state';
+import type { UserAtoms } from 'jotai-state';
 
 const loginAtomSetterMock = vi.fn();
 const logoutAtomSetterMock = vi.fn();
@@ -16,7 +16,7 @@ const authTokenAtom = atom<string | null>(null);
 const signingUpAtom = atom(false);
 const signupAtom = atom(null, signupAtomSetterMock);
 
-const userAtomFacadeMock: typeof userAtomFacade = {
+const userAtomFacadeMock: UserAtoms = {
     loggedInAtom,
     loginAtom,
     logoutAtom,

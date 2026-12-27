@@ -5,7 +5,7 @@ import { renderHook, type RenderHookResult } from '@testing-library/react';
 import { resourcesServiceFactory } from './resources.service';
 import { type ResourcesService } from './service-definitions';
 import type { ReactNode } from 'react';
-import type { resourcesAtomFacade } from 'jotai-state';
+import type { ResourcesAtoms } from 'jotai-state';
 
 
 const loadResourcesSetterMock = vi.fn();
@@ -15,7 +15,7 @@ const resourcesLoadingAtom = atom(false);
 const loadResourcesAtom = atom(null, loadResourcesSetterMock);
 const clearResourcesAtom = atom(null, clearResourcesSetterMock); 
 
-const resourcesAtomsMock: typeof resourcesAtomFacade = {
+const resourcesAtomsMock: ResourcesAtoms = {
     resourcesAtom: resourcesAtom,
     resourcesLoadingAtom: resourcesLoadingAtom,
     loadResourcesAtom: loadResourcesAtom,

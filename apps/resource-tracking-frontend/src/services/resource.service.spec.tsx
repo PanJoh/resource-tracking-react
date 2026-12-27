@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { type resourceAtomFacade, type ResourceInfo, type ResourceValueInfo} from 'jotai-state';
+import { type ResourceAtoms, type ResourceInfo, type ResourceValueInfo} from 'jotai-state';
 import { jotaiResourceServiceFactory } from './resource.service';
 import { atom, createStore, Provider, type Store } from 'jotai';
 import { renderHook, type RenderHookResult } from '@testing-library/react';
@@ -32,7 +32,7 @@ const deleteResourceAtom = atom(deleteResourceAtomGetterMock, deleteResourceAtom
 const resourceLoadingAtom = atom(false);
 const updateResourceAtom = atom(null, updateResourceAtomSetterMock);
 
-const resourceAtomFacadeMock: typeof resourceAtomFacade = {
+const resourceAtomFacadeMock: ResourceAtoms = {
     resourceAtom,
     resourceValueAtom,
     resourceInfoAtom,

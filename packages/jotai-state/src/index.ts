@@ -1,4 +1,7 @@
 import { createStore } from 'jotai';
+import type { resourceAtomFacade } from './resource.js';
+import type { resourcesAtomFacade } from './resources.js';
+import type { userAtomFacade } from './user.js';
 
 export {
     resourceAtomFacade,
@@ -12,3 +15,7 @@ export {resourcesAtomFacade, useResourcesFacade } from './resources.js'
 export { initializeJotaiStore } from './initialize.js';
 
 export const jotaiStore = createStore();
+
+export type ResourceAtoms = typeof resourceAtomFacade;
+export type ResourcesAtoms = typeof resourcesAtomFacade;
+export type UserAtoms = typeof userAtomFacade;
