@@ -14,6 +14,7 @@ import { initializeAppViewModel } from './components/app/AppViewModel.ts';
 import { initializeCreateResourceDialogViewModel } from './components/resource/CreateResourceDialogViewModel.ts';
 import { initializeConfirmDeleteResourceDialogViewModel } from './components/resource/ConfirmDeleteResourceDialogVieModel.tsx';
 import { initializeSignUpViewModel } from './pages/SignUpPage/SignUpViewModel.ts';
+import { initializeLoggedInGuardViewModel } from './guards/LoggedInGuardViewModel.ts';
 
 initializeLoginPageViewModel(container);
 initializeResourceViewModel(container);
@@ -22,6 +23,7 @@ initializeAppViewModel(container);
 initializeCreateResourceDialogViewModel(container);
 initializeConfirmDeleteResourceDialogViewModel(container);
 initializeSignUpViewModel(container);
+initializeLoggedInGuardViewModel(container);
 
 initialize();
 

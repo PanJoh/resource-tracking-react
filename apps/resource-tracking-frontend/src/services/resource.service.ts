@@ -1,6 +1,6 @@
 import type { Container, ServiceIdentifier } from "inversify";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
-import { resourceAtomFacade } from "jotai-state";
+import { type resourceAtomFacade } from "jotai-state";
 import { ResourceServiceToken, type ResourceService, ResourceAtomsToken } from "./service-definitions";
 import type { CreateResourceRequest, UpdateResourceRequest } from "@resource-tracking/dto";
 import { useCallback } from "react";
@@ -14,15 +14,15 @@ export const jotaiResourceServiceFactory = (resourceAtoms: typeof resourceAtomFa
 export function useJotaiResourceService(resourceAtoms: typeof resourceAtomFacade): ResourceService {
     const resourceInfo = useAtomValue(resourceAtoms.resourceInfoAtom);
     const resourceValueInfo = useAtomValue(resourceAtoms.resourceValueAtom);
-    const resourceDeleted = useAtomValue(resourceAtomFacade.resourceDeletedAtom);
+    const resourceDeleted = useAtomValue(resourceAtoms.resourceDeletedAtom);
     const [, subscribeToResource] = useAtom(resourceAtoms.subscribeToResourceAtom);
     const [, unsubscribeFromResource] = useAtom(resourceAtoms.unsubFromResourceAtom);
     const [, clearResource] = useAtom(resourceAtoms.clearResourceAtom);
     const [, updateResourceValue] = useAtom(resourceAtoms.updateResourceValueAtom);
     const [creatingResource, createResourcePriv ] = useAtom(resourceAtoms.createResourceAtom);
     const [deletingResource, deleteResourcePriv ] = useAtom(resourceAtoms.deleteResourceAtom);
-    const updateResourcePriv = useSetAtom(resourceAtomFacade.updateResourceAtom);
-    const resourceLoading = useAtomValue(resourceAtomFacade.resourceLoadingAtom);
+    const updateResourcePriv = useSetAtom(resourceAtoms.updateResourceAtom);
+    const resourceLoading = useAtomValue(resourceAtoms.resourceLoadingAtom);
 
     const createResource = useCallback((resource: CreateResourceRequest) => {
         createResourcePriv(resource).catch(err => console.error(err));

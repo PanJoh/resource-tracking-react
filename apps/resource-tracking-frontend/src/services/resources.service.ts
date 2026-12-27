@@ -1,5 +1,5 @@
 import { useAtom, useAtomValue } from "jotai";
-import { resourcesAtomFacade } from "jotai-state";
+import { type resourcesAtomFacade } from "jotai-state";
 import { useCallback } from "react";
 import type { Container } from "inversify";
 import { ResourcesAtomsToken, ResourcesServiceToken, type ResourcesService } from "./service-definitions";

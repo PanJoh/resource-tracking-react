@@ -109,6 +109,12 @@ export type SignUpViewModel = {
     signUp: () => Promise<void>;
 }
 
+export type LoggedInGuardViewModel = {
+    loggedIn: boolean;
+};
+
+
+export const LoggedInGuardViewModelToken = createHookServiceIdentifier<[], LoggedInGuardViewModel>('logged-in-guard-view-model');
 export const LoginPageViewModelToken = createHookServiceIdentifier<[], LoginPageViewModel>('login-page-vm-token');
 export const AppViewModelToken = createHookServiceIdentifier<[], AppViewModel>('app-vm-token');
 export const CreateResourceDialogViewModelToken = 
