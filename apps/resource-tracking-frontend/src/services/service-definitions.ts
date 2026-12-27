@@ -4,7 +4,7 @@ import type { DoRequestService } from "axios-http-access";
 import type { CreateResourceRequest, GetResourceResponse, SignUpRequest, UpdateResourceRequest } from "@resource-tracking/dto";
 import { createHookServiceIdentifier } from "@panjoh/react-inversify-view-models";
 import type { EventBusInterface } from "event-bus";
-import type { ResourceInfo, ResourceValueInfo } from "jotai-state";
+import type { resourceAtomFacade, ResourceInfo, resourcesAtomFacade, ResourceValueInfo, userAtomFacade } from "jotai-state";
 
 export type UserService = {
     loggedIn: boolean;
@@ -55,3 +55,6 @@ export const ResourcesServiceToken = createHookServiceIdentifier<[], ResourcesSe
 export const EventBusToken = Symbol('event-bus-token') as ServiceIdentifier<EventBusInterface>;
 export const JotaiStoreToken = Symbol('jotai-store-token') as ServiceIdentifier<Store>;
 export const DoRequestServiceToken = Symbol('do-request-service-token') as ServiceIdentifier<DoRequestService>;
+export const ResourcesAtomsToken = Symbol('resources-atoms-token') as ServiceIdentifier<typeof resourcesAtomFacade>;
+export const ResourceAtomsToken  = Symbol('resource-atoms-token') as ServiceIdentifier<typeof resourceAtomFacade>;
+export const UserAtomsToken = Symbol('user-atoms-token') as ServiceIdentifier<typeof userAtomFacade>;

@@ -1,7 +1,7 @@
 import type { Container, ServiceIdentifier } from "inversify";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { resourceAtomFacade } from "jotai-state";
-import { ResourceServiceToken, type ResourceService } from "./service-definitions";
+import { ResourceServiceToken, type ResourceService, ResourceAtomsToken } from "./service-definitions";
 import type { CreateResourceRequest, UpdateResourceRequest } from "@resource-tracking/dto";
 import { useCallback } from "react";
 
@@ -58,10 +58,9 @@ export function useJotaiResourceService(resourceAtoms: typeof resourceAtomFacade
 }
 
 export function addResourceServiceToContainer(container: Container) {
-    container.bind(resourceAtomsToken).toConstantValue(resourceAtomFacade);
     container.bind(ResourceServiceToken).toResolvedValue(jotaiResourceServiceFactory, [
         {
-            serviceIdentifier: resourceAtomsToken,
+            serviceIdentifier: ResourceAtomsToken,
         }
     ]).inSingletonScope();
 }

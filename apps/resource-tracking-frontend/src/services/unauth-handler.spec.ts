@@ -2,20 +2,14 @@ import { createEventBus, type EventBusInterface } from 'event-bus';
 import { atom, createStore } from 'jotai';
 import { vi, describe, test, expect, beforeEach, afterEach } from 'vitest';
 import { unauthHandlerInitialization } from './unauth-handler';
+import { userAtomFacade } from 'jotai-state';
 
-const logoutAtomSetterMock = vi.hoisted(() => vi.fn());
+const logoutAtomSetterMock = vi.fn();
 
-vi.mock('jotai-state', async (importOriginal) => {
-    const mod = await importOriginal<{userAtomFacade: object}>();
-
-    return {
-        ...mod,
-        userAtomFacade: {
-            ...mod.userAtomFacade,
-            logoutAtom: atom(null, logoutAtomSetterMock),
-        },
-    };
-});
+const userAtomsMock = {
+    ...userAtomFacade,
+    logoutAtom: atom(null, logoutAtomSetterMock),
+} as typeof userAtomFacade;
 
 const store = createStore();
 
@@ -25,7 +19,7 @@ describe('unauth handler unit tests', () => {
 
     beforeEach(() => {
         eventBus = createEventBus();
-        handler = unauthHandlerInitialization(eventBus, store);
+        handler = unauthHandlerInitialization(eventBus, store, userAtomsMock);
     });
 
     afterEach(() => {

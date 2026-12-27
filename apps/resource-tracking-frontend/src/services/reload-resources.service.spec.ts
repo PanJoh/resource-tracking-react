@@ -2,21 +2,15 @@ import { atom, createStore } from 'jotai';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { reloadResourcesServiceFactory } from './reload-resources.service';
 import { createEventBus } from 'event-bus';
+import { resourcesAtomFacade } from 'jotai-state';
 import type { ReloadResourcesService } from './service-definitions';
 
-const loadResourcesAtomSetterMock = vi.hoisted(() => vi.fn());
+const loadResourcesAtomSetterMock = vi.fn();
 
-vi.mock('jotai-state', async (importOriginal) => {
-    const mod = await importOriginal<{resourcesAtomFacade: object}>();
-    
-    return {
-        ...mod,
-        resourcesAtomFacade: {
-            ...mod.resourcesAtomFacade,
-            loadResourcesAtom: atom(null, loadResourcesAtomSetterMock),
-        },
-    };
-});
+const resourcesAtomFacadeMock = {
+    ...resourcesAtomFacade,
+    loadResourcesAtom: atom(null, loadResourcesAtomSetterMock),
+} as typeof resourcesAtomFacade;
 
 const testStore = createStore();
 const eventBus = createEventBus();
@@ -25,7 +19,7 @@ describe(`reload resources service unit tests`, () => {
     let service: ReloadResourcesService;
 
     beforeEach(() => {
-        service = reloadResourcesServiceFactory(eventBus, testStore)();
+        service = reloadResourcesServiceFactory(eventBus, testStore, resourcesAtomFacadeMock)();
     });
 
     afterEach(() =>{
